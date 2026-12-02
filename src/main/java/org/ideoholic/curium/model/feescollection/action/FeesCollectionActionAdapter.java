@@ -605,4 +605,47 @@ public class FeesCollectionActionAdapter {
         request.setAttribute("deadline", request.getParameter("deadline"));
         request.setAttribute("feeScope", feeScope);
     }
+	
+	public void getFeesReportDueByStudents() {
+        FeesCollectionService feesCollectionService = new FeesCollectionService(request, response, standardActionAdapter);
+
+        // No default here: bulk concession and print also call this method without a feeScope,
+        // and they must keep using only the ticked fee categories
+        String feeScope = request.getParameter("feeScope");
+        @SuppressWarnings("unchecked")
+        List<Feescategory> allFeeCategories = (List<Feescategory>) httpSession.getAttribute("feescategory");
+
+        FeesReportDto dto = new FeesReportDto();
+        dto.setAcademicYear(request.getParameter("academicyear"));
+        dto.setFeesCat(feesCollectionService.resolveFeesCategorySelection(
+                request.getParameterValues("feescategory"), feeScope, allFeeCategories));
+        dto.setAddClass(request.getParameterValues("classsearch"));
+        String[] checkedStudentIds = request.getParameterValues("studentIDs");
+        
+        ResultResponse resultResponse = feesCollectionService.getFeesReportDueByStudents(dto, checkedStudentIds, httpSession.getAttribute(BRANCHID).toString(), httpSession.getAttribute(CURRENTACADEMICYEAR).toString());
+
+        // Print / print slip: keep only the students ticked in the report (studentIDs = student sid).
+        // Search and bulk concession still get the full list.
+        List<StudentFeesReport> studentFeesReportList = resultResponse.getResultList();
+
+        
+            List<String> selectedStudentIds = checkedStudentIds != null ? Arrays.asList(checkedStudentIds) : new ArrayList<String>();
+            List<StudentFeesReport> selectedStudentFeesReportList = new ArrayList<>();
+            if (studentFeesReportList != null) {
+                for (StudentFeesReport studentFeesReport : studentFeesReportList) {
+                    if (studentFeesReport != null && studentFeesReport.getParents() != null
+                            && studentFeesReport.getParents().getStudent() != null
+                            && selectedStudentIds.contains(String.valueOf(studentFeesReport.getParents().getStudent().getSid()))) {
+                        selectedStudentFeesReportList.add(studentFeesReport);
+                    }
+                }
+            }
+            studentFeesReportList = selectedStudentFeesReportList;
+
+        httpSession.setAttribute("studentfeesreportlist", studentFeesReportList);
+        request.setAttribute("selectedFeesCategoryList", dto.getFeesCat());
+        request.setAttribute("selectedClassList", dto.getAddClass());
+        request.setAttribute("deadline", request.getParameter("deadline"));
+        request.setAttribute("feeScope", feeScope);
+    }
 }
