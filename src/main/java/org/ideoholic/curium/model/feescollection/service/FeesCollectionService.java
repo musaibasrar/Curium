@@ -3293,6 +3293,76 @@ public class FeesCollectionService {
 	private static long toLong(Number value) {
 		return value != null ? value.longValue() : 0L;
 	}
+	
+	public ResultResponse getFeesReportDueByStudents(FeesReportDto dto, String[] studentIds, String branchId, String currentAcademicYear) {
+		ResultResponse result = ResultResponse.builder().build();
+		
+		String academicYear = dto.getAcademicYear();
+		String[] feesCat = dto.getFeesCat();
+		
+		//Get Students
+		List<Integer> parsedIds = new ArrayList<>();
+
+		for (String studentId : studentIds) {
+		    if (studentId == null || studentId.trim().isEmpty()) {
+		        result.setSuccess(false);
+		        result.setMessage("Student ID cannot be null or empty.");
+		        return result;
+		    }
+
+		    try {
+		        parsedIds.add(Integer.parseInt(studentId.trim()));
+		    } catch (NumberFormatException e) {
+		        result.setSuccess(false);
+		        result.setMessage("Invalid student ID format: " + studentId);
+		        return result;
+		    }
+		}
+		
+		List<Parents> searchStudentList = new studentDetailsDAO().getReferredList(parsedIds);
+		//End Students
+		
+		
+		if(currentAcademicYear!=null){
+			
+			List<StudentFeesReport> studentFeesReportList = new ArrayList<StudentFeesReport>();
+			
+			for (Parents parents : searchStudentList) {
+				
+				StudentFeesReport studentFeesReport = new StudentFeesReport();
+				
+				long id = parents.getStudent().getSid();
+				
+				List<Integer> feesCatList = new ArrayList<>(); 
+				for (String feescat : feesCat) {
+					feesCatList.add(Integer.parseInt(feescat));
+				}
+				List<Studentfeesstructure> feesstructureMain = new studentDetailsDAO().getStudentFeesStructurebyFeesCategory(id,feesCatList);
+				List<Studentfeesstructure> feesStructure = new ArrayList<Studentfeesstructure>();
+				
+				for (Studentfeesstructure studentFeesStructure : feesstructureMain) {
+					Long dueAmount =0l;
+					dueAmount = dueAmount+(studentFeesStructure.getFeesamount()-studentFeesStructure.getFeespaid()-studentFeesStructure.getConcession()-studentFeesStructure.getWaiveoff());
+					if(dueAmount>0) {
+						feesStructure.add(studentFeesStructure);
+					}
+				}
+				
+				if (feesStructure.size() > 0) {
+					
+					studentFeesReport.setParents(parents);
+					studentFeesReport.setStudentFeesStructure(feesStructure);
+					
+					studentFeesReportList.add(studentFeesReport);
+					
+				}
+			}
+
+			result.setResultList(studentFeesReportList);
+			result.setSuccess(true);
+		}
+		return result;
+	  }
 }
 
 
