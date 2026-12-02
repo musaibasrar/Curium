@@ -88,26 +88,51 @@ public class HrService {
 
 		if(currentAcademicYear!=null){
 		for (String staffId : staff) {
-			
+			int teacherId = Integer.parseInt(staffId);
+			Map<Integer, Leavedetails> existingByType = new HashMap<>();
+			for (Leavedetails existing : new HrDAO().getLeaveAssignments(teacherId, currentAcademicYear, Integer.parseInt(branchId))) {
+				int typeId = existing.getLeaveTypeMaster().getIdleavetypemaster();
+				existingByType.putIfAbsent(typeId, existing);
+			}
+			Map<Integer, Leavedetails> assignments = new LinkedHashMap<>();
 			for (int i=0; i<leaveTypeName.length; i++) {
-				Leavedetails leaveDetails = new Leavedetails();
-				Teacher teacher = new Teacher();
-				Leavetypemaster leave = new Leavetypemaster();
-				teacher.setTid(Integer.parseInt(staffId));
-				leave.setIdleavetypemaster(Integer.parseInt(leaveTypeName[i]));
-				leaveDetails.setLeaveTypeMaster(leave);
-				leaveDetails.setTeacher(teacher);
+				int typeId = Integer.parseInt(leaveTypeName[i]);
+				Leavedetails leaveDetails = existingByType.get(typeId);
+				if (leaveDetails == null) {
+					leaveDetails = new Leavedetails();
+					Teacher teacher = new Teacher();
+					Leavetypemaster leave = new Leavetypemaster();
+					teacher.setTid(teacherId);
+					leave.setIdleavetypemaster(typeId);
+					leaveDetails.setLeaveTypeMaster(leave);
+					leaveDetails.setTeacher(teacher);
+					existingByType.put(typeId, leaveDetails);
+				}
 				leaveDetails.setNumberofleaves(Integer.parseInt(totalLeaves[i]));
 				leaveDetails.setAcademicyear(currentAcademicYear);
 				leaveDetails.setBranchid(Integer.parseInt(branchId));
 				leaveDetails.setUserid(Integer.parseInt(userId));
-				leaveDetailsList.add(leaveDetails);
+				assignments.put(typeId, leaveDetails);
 			}
-			
+			leaveDetailsList.addAll(assignments.values());
 		}
 		return ResultResponse.builder().success(new HrDAO().addLeaves(leaveDetailsList)).build();
 
 	}
+		return ResultResponse.builder().build();
+	}
+
+	public ResultResponse deleteAssignedLeaves(LeaveDetailsDto dto) {
+
+		String[] idLeaveDetails = dto.getIdLeaveDetails();
+
+		if (idLeaveDetails != null) {
+			List<Integer> ids = new ArrayList<>();
+			for (String id : idLeaveDetails) {
+				ids.add(Integer.valueOf(id));
+			}
+			return ResultResponse.builder().success(new HrDAO().deleteAssignedLeaves(ids)).build();
+		}
 		return ResultResponse.builder().build();
 	}
 
@@ -119,6 +144,7 @@ public class HrService {
 			result.setCurrentAcademicYear(currentYear);
 
 			List<Leavedetails> leaveDetailsList = new HrDAO().getLeaveDetails(DataUtil.emptyString(id), currentYear.getCurrentacademicyear());
+			setLeaveBalance(leaveDetailsList, id, currentYear.getCurrentacademicyear());
 			result.setLeaveDetailsList(leaveDetailsList);
 
 			if (!leaveDetailsList.isEmpty()) {
@@ -138,6 +164,7 @@ public class HrService {
 		LeavesDetailsResponseDto result = new LeavesDetailsResponseDto();
 
 		List<Leavedetails> leaveDetailsList = new HrDAO().getLeaveDetails(DataUtil.emptyString(dto.getLeaveDetailsTeachersId()),DataUtil.emptyString(dto.getAcademicYear()));
+		setLeaveBalance(leaveDetailsList, dto.getLeaveDetailsTeachersId(), DataUtil.emptyString(dto.getAcademicYear()));
 		result.setLeaveDetailsList(leaveDetailsList);
 
 		
@@ -395,18 +422,54 @@ public class HrService {
 			leaveApplication.setTodate(DateUtil.dateParserUpdateStd(dto.getToDate()));
 			String userName = username;
 				Teacher teacher = new EmployeeDAO().getEmployeeDetails(userName);
+				if(teacher == null || teacher.getTid() == null){
+					return ResultResponse.builder().success(false).message("Leave details not found for the logged in user").build();
+				}
 				Teacher addTeacher = new Teacher();
 				addTeacher.setTid(teacher.getTid());
 				leaveApplication.setTeacher(addTeacher);
+				
+				String leaveType = DataUtil.emptyString(dto.getLeaveTypeName());
+				if(leaveType.equalsIgnoreCase("")){
+					return ResultResponse.builder().success(false).message("Please select the leave type").build();
+				}
+				int leaveTypeId;
+				try {
+					leaveTypeId = Integer.parseInt(leaveType);
+				} catch (NumberFormatException e) {
+					return ResultResponse.builder().success(false).message("Invalid leave type").build();
+				}
+				
+				Leavedetails assignedLeave = null;
+				for (Leavedetails leaveDetails : new HrDAO().getLeaveAssignments(teacher.getTid(), currentAcademicYear, Integer.parseInt(branchId))) {
+					if(leaveDetails.getLeaveTypeMaster() != null && Integer.valueOf(leaveTypeId).equals(leaveDetails.getLeaveTypeMaster().getIdleavetypemaster())){
+						assignedLeave = leaveDetails;
+						break;
+					}
+				}
+				if(assignedLeave == null || assignedLeave.getNumberofleaves() == null){
+					return ResultResponse.builder().success(false).message("Selected leave type is not assigned to you").build();
+				}
+				
 				int totalLeaves = calculateLeaves(DateUtil.dateParserUpdateStd(dto.getFromDate()),DateUtil.dateParserUpdateStd(dto.getToDate()),teacher.getTid(), Integer.parseInt(branchId));
 				if(totalLeaves==0){
-					return ResultResponse.builder().success(false).build();
+					return ResultResponse.builder().success(false).message("No working days found for the selected dates or weekly off is not configured").build();
 				}
+				
 				leaveApplication.setTotalleaves(totalLeaves);
 				leaveApplication.setDateofapply(new Date());
 				leaveApplication.setBranchid(Integer.parseInt(branchId));
 				leaveApplication.setUserid(Integer.parseInt(userId));
 
+				List<Leaveapplication> leaveApplications = new HrDAO().getLeaveApplications(teacher.getTid(), currentAcademicYear);
+				int remainingLeaves = assignedLeave.getNumberofleaves() - getUtilizedLeaves(leaveApplications, leaveTypeId, "approved");
+				if(remainingLeaves <= 0){
+					return ResultResponse.builder().success(false).message("No remaining leaves for the selected leave type").build();
+				}
+				int pendingLeaves = getUtilizedLeaves(leaveApplications, leaveTypeId, "pending");
+				if(totalLeaves > remainingLeaves - pendingLeaves){
+					return ResultResponse.builder().success(false).message("Not eligible. Applied leaves: "+totalLeaves+", Remaining leaves: "+remainingLeaves+", Pending approval: "+pendingLeaves).build();
+				}
 				return ResultResponse.builder().success( new HrDAO().applyLeave(leaveApplication)).build();
 		}
 		
@@ -435,7 +498,7 @@ public class HrService {
 				Currentacademicyear currentAcademicYear = new YearDAO().showYear(branchId);
 				
 					List<Attendancemaster> staffAttendanceMaster = new AttendanceDAO().getAttendanceMasterDetails(Integer.toString((teacherid)));
-					if(staffAttendanceMaster != null && !staffAttendanceMaster.isEmpty() && staffAttendanceMaster.get(0).getWeeklyoff() == null){
+					if(staffAttendanceMaster == null || staffAttendanceMaster.isEmpty() || staffAttendanceMaster.get(0).getWeeklyoff() == null){
 						return 0;
 					}
 					String[] weeklyOffString = staffAttendanceMaster.get(0).getWeeklyoff().split(",");
@@ -472,6 +535,70 @@ public class HrService {
 				}
 			}
 		return totalLeaves;
+	}
+
+	private int getUtilizedLeaves(List<Leaveapplication> leaveApplications, int leaveTypeId, String status) {
+		int utilizedLeaves = 0;
+		for (Leaveapplication leaveApplication : leaveApplications) {
+			if(status.equalsIgnoreCase(leaveApplication.getStatus())
+					&& Integer.toString(leaveTypeId).equals(leaveApplication.getLeavetype())
+					&& leaveApplication.getTotalleaves() != null){
+				utilizedLeaves = utilizedLeaves + leaveApplication.getTotalleaves();
+			}
+		}
+		return utilizedLeaves;
+	}
+
+	public LeavesDetailsResponseDto teacherLeaveDetails(String username, String currentAcademicYear, String branchId) {
+		LeavesDetailsResponseDto result = new LeavesDetailsResponseDto();
+		List<Leavedetails> leaveDetailsList = new ArrayList<>();
+
+		if(currentAcademicYear!=null && branchId!=null){
+			Teacher teacher = new EmployeeDAO().getEmployeeDetails(username);
+			if(teacher != null && teacher.getTid() != null){
+				leaveDetailsList = new HrDAO().getLeaveAssignments(teacher.getTid(), currentAcademicYear, Integer.parseInt(branchId));
+				setLeaveBalance(leaveDetailsList, teacher.getTid().toString(), currentAcademicYear);
+			}
+		}
+		result.setLeaveDetailsList(leaveDetailsList);
+		result.setSuccess(true);
+		return result;
+	}
+
+	private void setLeaveBalance(List<Leavedetails> leaveDetailsList, String teacherId, String academicYear) {
+		if(leaveDetailsList.isEmpty() || DataUtil.emptyString(teacherId).equalsIgnoreCase("")){
+			return;
+		}
+		List<Leaveapplication> leaveApplications = new HrDAO().getLeaveApplications(Integer.parseInt(teacherId), academicYear);
+		for (Leavedetails leaveDetails : leaveDetailsList) {
+			if(leaveDetails.getLeaveTypeMaster() == null || leaveDetails.getNumberofleaves() == null){
+				continue;
+			}
+			int utilizedLeaves = getUtilizedLeaves(leaveApplications, leaveDetails.getLeaveTypeMaster().getIdleavetypemaster(), "approved");
+			leaveDetails.setUtilizedleaves(utilizedLeaves);
+			leaveDetails.setRemainingleaves(Math.max(leaveDetails.getNumberofleaves() - utilizedLeaves, 0));
+		}
+	}
+
+	public LeaveApprovalsResponseDto leaveApprovals(String academicYear, String fromDate, String toDate, String branchId) {
+		LeaveApprovalsResponseDto result = new LeaveApprovalsResponseDto();
+		List<Leaveapplication> listLeaveApplication = new ArrayList<>();
+
+		Date fromDateFilter = DateUtil.indiandateParser(DataUtil.emptyString(fromDate));
+		Date toDateFilter = DateUtil.indiandateParser(DataUtil.emptyString(toDate));
+
+		if((!DataUtil.emptyString(fromDate).equalsIgnoreCase("") && fromDateFilter == null)
+				|| (!DataUtil.emptyString(toDate).equalsIgnoreCase("") && toDateFilter == null)){
+			result.setMessage("Invalid date. Please enter the date in dd/mm/yyyy format");
+		}else if(fromDateFilter != null && toDateFilter != null && toDateFilter.before(fromDateFilter)){
+			result.setMessage("End Date should not be earlier than Start Date");
+		}else{
+			String yearFilter = DataUtil.emptyString(academicYear).equalsIgnoreCase("") ? null : academicYear;
+			listLeaveApplication = new HrDAO().leaveApprovals(yearFilter, fromDateFilter, toDateFilter, Integer.parseInt(branchId));
+		}
+		result.setListLeaveApplication(listLeaveApplication);
+		result.setSuccess(true);
+		return result;
 	}
 
 	public LeaveApprovalsResponseDto leaveApprovals(String currentAcademicYear,String branchId) {

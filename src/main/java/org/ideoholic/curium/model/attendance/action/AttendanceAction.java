@@ -286,6 +286,14 @@ public class AttendanceAction {
 		return errorPage;
 	}
 
+	@PostMapping("/deleteWeekOffs")
+	public String deleteWeekOffs() {
+		if (attendanceActionAdapter.deleteWeekOffs()) {
+			return viewAllHolidays();
+		}
+		return errorPage;
+	}
+
 	@PostMapping("/addHolidays")
 	public String addHolidays() {
 		if (attendanceActionAdapter.addHolidays()) {
@@ -297,6 +305,7 @@ public class AttendanceAction {
 	@GetMapping("/viewAllHolidays")
 	public String viewAllHolidays() {
 		attendanceActionAdapter.viewAllHolidays();
+		attendanceActionAdapter.viewAllWeekOffs();
 		return "holiday";
 
 	}

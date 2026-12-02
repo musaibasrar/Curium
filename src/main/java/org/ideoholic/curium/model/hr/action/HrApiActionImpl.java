@@ -405,6 +405,14 @@ public class HrApiActionImpl implements HrApiAction {
        return ResponseEntity.ok(result);
     }
 
+    public ResponseEntity<ResultResponse> deleteAssignedLeaves( LeaveDetailsDto dto) {
+        ResultResponse result = hrService.deleteAssignedLeaves(dto);
+        if(result.isSuccess()){
+            return ResponseEntity.ok(result);
+        }
+        throw new CustomResponseException(CustomErrorMessage.ERROR);
+    }
+
     public ResponseEntity<ResultResponse> deleteLeaveType( LeaveTypeDto dto) {
          ResultResponse result = hrService.deleteLeaveType(dto);
         if(result.isSuccess()){

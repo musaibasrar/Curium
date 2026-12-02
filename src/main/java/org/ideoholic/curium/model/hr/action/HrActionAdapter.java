@@ -75,10 +75,18 @@ public class HrActionAdapter {
 
         httpSession.setAttribute("leavedetailsteachersid", result.getLeaveDetailsTeachersId());
         httpSession.setAttribute("academicPerYear", result.getAcademicPerYear());
-        httpSession.setAttribute("currentAcademicYear",result.getCurrentAcademicYear());
 
         return result.isSuccess();
 
+    }
+    public boolean deleteAssignedLeaves() {
+
+        LeaveDetailsDto dto = new LeaveDetailsDto();
+        dto.setIdLeaveDetails(request.getParameterValues("idleavedetails"));
+
+        ResultResponse resultResponse = hrService.deleteAssignedLeaves(dto);
+
+        return resultResponse.isSuccess();
     }
     public boolean leaveDetailsPerYear() {
 
@@ -247,15 +255,36 @@ public class HrActionAdapter {
         httpSession.getAttribute(BRANCHID).toString(),
         httpSession.getAttribute(USERID).toString());
 
+        request.setAttribute("leavemessage", result.getMessage());
         return result.isSuccess();
     }
-    public boolean leaveApprovals() {
+    public void teacherLeaveDetails() {
 
-        LeaveApprovalsResponseDto result = hrService.leaveApprovals(
+        LeavesDetailsResponseDto result = hrService.teacherLeaveDetails(
+                httpSession.getAttribute(USERNAME).toString(),
                 httpSession.getAttribute(CURRENTACADEMICYEAR).toString(),
                 httpSession.getAttribute(BRANCHID).toString());
 
+        request.setAttribute("teacherleavedetailslist", result.getLeaveDetailsList());
+    }
+    public boolean leaveApprovals() {
+
+        String academicYear = request.getParameter("academicyear");
+        if(academicYear == null){
+            academicYear = httpSession.getAttribute(CURRENTACADEMICYEAR).toString();
+        }
+
+        LeaveApprovalsResponseDto result = hrService.leaveApprovals(
+                academicYear,
+                request.getParameter("fromdate"),
+                request.getParameter("todate"),
+                httpSession.getAttribute(BRANCHID).toString());
+
         request.setAttribute("leaveapplicationlist", result.getListLeaveApplication());
+        request.setAttribute("selectedacademicyear", academicYear);
+        request.setAttribute("leavefromdate", request.getParameter("fromdate"));
+        request.setAttribute("leavetodate", request.getParameter("todate"));
+        request.setAttribute("leavemessage", result.getMessage());
 
     return result.isSuccess();
     }

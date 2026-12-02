@@ -118,13 +118,16 @@ public interface HrApiAction {
     @PostMapping("/leaveDetailsPerYear")
     ResponseEntity<LeavesDetailsResponseDto> leaveDetailsPerYear(@RequestBody LeaveDetailsDto dto);
 
+    @PostMapping("/deleteAssignedLeaves")
+    ResponseEntity<ResultResponse> deleteAssignedLeaves(@RequestBody LeaveDetailsDto dto);
+
     @GetMapping("/viewLeavesDetails")
     ResponseEntity<LeavesDetailsResponseDto> viewLeavesDetails(@RequestParam(value = "id")String id, @RequestHeader(value = "branchid") String branchId);
 
     @PostMapping("/addLeaves")
     ResponseEntity<ResultResponse> addLeaves(@RequestBody LeaveTypeDto dto,@RequestHeader (value = "currentAcademicYear")String currentAcademicYear,@RequestHeader(value = "branchid") String branchId,@RequestHeader(value = "userId")String userId);
 
-    @GetMapping("/searchEmployees")
+    @PostMapping("/searchEmployees")
     ResponseEntity<HrDataResponseDto>searchEmployees(@RequestBody SearchEmployeeDto searchEmployeeDto, @RequestHeader(value = "branchid") String branchId);
 
     @GetMapping("/assignLeave")

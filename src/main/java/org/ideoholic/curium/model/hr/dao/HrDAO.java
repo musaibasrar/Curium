@@ -1,6 +1,7 @@
 package org.ideoholic.curium.model.hr.dao;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
@@ -91,12 +92,31 @@ public class HrDAO {
 		return false;
 	}
 
+	public List<Leavedetails> getLeaveAssignments(int teacherId, String academicYear, int branchId) {
+		List<Leavedetails> assignments = new ArrayList<>();
+		try {
+			transaction = session.beginTransaction();
+			assignments = session.createQuery("from Leavedetails where idteacher = :teacherId " +
+				"and academicyear = :academicYear and branchid = :branchId")
+				.setParameter("teacherId", teacherId)
+				.setParameter("academicYear", academicYear)
+				.setParameter("branchId", branchId)
+				.list();
+			transaction.commit();
+		} catch (Exception e) { transaction.rollback(); logger.error(e);
+			e.printStackTrace();
+		} finally {
+			HibernateUtil.closeSession();
+		}
+		return assignments;
+	}
+
 	public boolean addLeaves(List<Leavedetails> leaveDetailsList) {
 
 		try {
             transaction = session.beginTransaction();
             for (Leavedetails leavedetails : leaveDetailsList) {
-            	session.save(leavedetails);
+				session.saveOrUpdate(leavedetails);
 			}
             transaction.commit();
             return true;
@@ -104,6 +124,23 @@ public class HrDAO {
             
             hibernateException.printStackTrace();
         } finally {
+			HibernateUtil.closeSession();
+		}
+		return false;
+	}
+
+	public boolean deleteAssignedLeaves(List ids) {
+		
+		try {
+			transaction = session.beginTransaction();
+			Query query = session.createQuery("delete from Leavedetails where idleavedetails IN (:ids)");
+			query.setParameterList("ids", ids);
+			query.executeUpdate();
+			transaction.commit();
+			return true;
+		} catch (Exception hibernateException) { transaction.rollback(); logger.error(hibernateException);
+			hibernateException.printStackTrace();
+		}finally {
 			HibernateUtil.closeSession();
 		}
 		return false;
@@ -327,6 +364,62 @@ public class HrDAO {
 			HibernateUtil.closeSession();
 		}
 		return false;
+	}
+
+	public List<Leaveapplication> getLeaveApplications(int teacherId, String academicYear) {
+		
+		List<Leaveapplication> listLeaveApplication = new ArrayList<Leaveapplication>();
+		
+		try {
+			transaction = session.beginTransaction();
+			listLeaveApplication = session.createQuery("from Leaveapplication where idteacher = :teacherId and academicyear = :academicYear")
+					.setParameter("teacherId", teacherId)
+					.setParameter("academicYear", academicYear)
+					.list();
+			transaction.commit();
+		} catch (Exception e) { transaction.rollback(); logger.error(e);
+			e.printStackTrace();
+		}finally {
+			HibernateUtil.closeSession();
+		}
+		return listLeaveApplication;
+	}
+
+	public List<Leaveapplication> leaveApprovals(String academicYear, Date fromDate, Date toDate, int branchId) {
+		
+		List<Leaveapplication> listLeaveApplication = new ArrayList<Leaveapplication>();
+		
+		try {
+			transaction = session.beginTransaction();
+			String hql = "from Leaveapplication where branchid = :branchId";
+			if(academicYear != null){
+				hql = hql + " and academicyear = :academicYear";
+			}
+			if(fromDate != null){
+				hql = hql + " and fromdate >= :fromDate";
+			}
+			if(toDate != null){
+				hql = hql + " and todate <= :toDate";
+			}
+			Query query = session.createQuery(hql);
+			query.setParameter("branchId", branchId);
+			if(academicYear != null){
+				query.setParameter("academicYear", academicYear);
+			}
+			if(fromDate != null){
+				query.setParameter("fromDate", fromDate);
+			}
+			if(toDate != null){
+				query.setParameter("toDate", toDate);
+			}
+			listLeaveApplication = query.list();
+			transaction.commit();
+		} catch (Exception e) { transaction.rollback(); logger.error(e);
+			e.printStackTrace();
+		}finally {
+			HibernateUtil.closeSession();
+		}
+		return listLeaveApplication;
 	}
 
 	public List<Leaveapplication> leaveApprovals(String currentAcademicYear, int branchId) {

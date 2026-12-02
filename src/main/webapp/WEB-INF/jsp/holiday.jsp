@@ -325,6 +325,15 @@
 			"bInfo" : false,
 			"bAutoWidth" : false
 		});
+		$('#myTableWeekOff').dataTable({
+			"sScrollY" : "380px",
+			"bPaginate" : false,
+			"bLengthChange" : false,
+			"bFilter" : true,
+			"bSort" : true,
+			"bInfo" : false,
+			"bAutoWidth" : false
+		});
 	});
 </script>
 
@@ -340,7 +349,7 @@
 	
 	function addWeekOff() {
 		var form1 = document.getElementById("form1");
-		form1.action = "/vision/AttendanceProcess/addWeekOff";
+		form1.action = "/vision/AttendanceProcess/addWeekOff#tabs-2";
 		form1.method = "POST";
 		form1.submit();
 
@@ -353,9 +362,24 @@
 		form1.submit();
 
 	}
+	
+	function deleteWeekOffs() {
+		var form1 = document.getElementById("form1");
+		form1.action = "/vision/AttendanceProcess/deleteWeekOffs#tabs-2";
+		form1.method = "POST";
+		form1.submit();
+
+	}
 	$(function() {
 
-		$("#tabs").tabs();
+		$("#tabs").tabs({
+			show: function(event, ui) {
+				var oTable = $('div.dataTables_scrollBody>table', ui.panel).dataTable();
+				if (oTable.length > 0) {
+					oTable.fnAdjustColumnSizing();
+				}
+			}
+		});
 		$("#save").button().click(function() {
 			if(confirm('Are you sure,you want to save the holidays?')){
 				addHolidays();	
@@ -440,6 +464,22 @@
              
              return false;
          });
+         
+         $("#deleteweekoff").button({
+             icons:{
+                 primary: "ui-icon-trash"
+             }
+         }).click(function(){
+        	 if(confirm('Are you sure,you want to delete?')){
+        		 deleteWeekOffs();	
+         	}
+             
+             return false;
+         });
+         
+         $('#chckHeadWeekOff').click(function () {
+             $('.chcktblweekoff').attr('checked', this.checked);
+         });
      });
 	 
 	
@@ -514,11 +554,108 @@ for(Cookie cookie : cookies){
 				
 				<div id="tabs">
 				<ul>
-					<li><a href="#tabs-1">Set Holidays & Weeklyoff</a></li>
+					<li><a href="#tabs-1">Holidays</a></li>
+					<li><a href="#tabs-2">Weekly Off</a></li>
 				</ul>
 				<div id="tabs-1">
 					<table width="100%" border="0" align="center" cellpadding="0"
 						cellspacing="0" id="table1" style="display: block">
+
+						<tr>
+							<td><br /></td>
+
+						</tr>
+
+						<tr>
+
+							<td width="12%" align="left" class="alignRightFields" style="font-weight: bold;color:#325F6D">Holidays: &nbsp;</td>
+							<td><button id="addHoliday">Add</button>&nbsp;&nbsp;&nbsp;<button id="removeHoliday">Remove</button></td>
+						</tr>
+						
+						<tr>
+							<td><br /></td>
+
+						</tr>
+						
+						<TABLE id="dataTable" width="50%" border="1" >
+                <thead>
+                    <tr >
+                        <td class="headerText">From Date</td>
+                        <td class="headerText">To Date</td>                       
+                        <td class="headerText">Holiday Name</td>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+                            </TABLE>
+						<tr>
+							<td><br /></td>
+						</tr><tr>
+							<td><br /></td>
+						</tr>
+						<tr>
+							<td width="30%" class="alignRight"></td>
+							<td width="30%" class="alignRight">&nbsp;&nbsp;&nbsp;&nbsp;
+								<button id="save">Save</button>
+							</td>
+						</tr>
+						
+					</table>
+
+		<div style="overflow: scroll; height: 600px">
+			<table width="100%">
+				<tr>
+					<td class="headerTD">Holidays List </td>
+				</tr>
+			</table>
+			<table width="100%" border="0" style="border-color: #4b6a84;"
+				id="myTable">
+
+				<thead>
+					<tr>
+						<th class="headerText"><input type="checkbox" id="chckHead" /></th>
+						<th title="click to sort" class="headerText">Holidays Name<img
+							alt=" " style="position: relative; top: 4px;"
+							src="/vision/css/dataTable/images/sort_both.png" /></th>
+						<th title="click to sort" class="headerText">From Date<img
+							alt=" " style="position: relative; top: 4px;"
+							src="/vision/css/dataTable/images/sort_both.png" /></th>
+						<th title="click to sort" class="headerText">To Date<img
+							alt=" " style="position: relative; top: 4px;"
+							src="/vision/css/dataTable/images/sort_both.png" />&nbsp;&nbsp;
+						</th>
+
+					</tr>
+				</thead>
+
+				<tbody>
+
+					<c:forEach items="${holidaysList}" var="holidaysList">
+
+						<tr style="border-color: #000000" border="1" cellpadding="1"
+							cellspacing="1">
+							<td class="dataText"><input type="checkbox" id="<c:out value="${holidaysList.shid}"/>" class="chcktbl" name="holidayid" value="<c:out value="${holidaysList.shid}"/>" /></td>
+							<td class="dataText"><c:out value="${holidaysList.holidayname}" /></td>
+							<td class="dataText"><c:out value="${holidaysList.fromdate}" /></td>
+							<td class="dataText"><c:out value="${holidaysList.todate}" /></td>
+						</tr>
+					</c:forEach>
+
+
+
+
+				</tbody>
+				<tfoot><tr>
+                            <td  class="footerTD" colspan="2" ><button id="delete">Delete</button> 
+                    
+                        </tr></tfoot>
+			</table>
+
+		</div>
+				</div>
+				<div id="tabs-2">
+					<table width="100%" border="0" align="center" cellpadding="0"
+						cellspacing="0" id="table2" style="display: block">
 
 						<tr>
 							<td><br /></td>
@@ -581,76 +718,29 @@ for(Cookie cookie : cookies){
 							</td>
 						</tr>
 						
-												
 						<tr>
 							<td><br /></td>
 
-						</tr>
-						
-						<tr>
-							<td><br /></td>
-
-						</tr>
-
-						<tr>
-
-							<td width="12%" align="left" class="alignRightFields" style="font-weight: bold;color:#325F6D">Holidays: &nbsp;</td>
-							<td><button id="addHoliday">Add</button>&nbsp;&nbsp;&nbsp;<button id="removeHoliday">Remove</button></td>
-						</tr>
-						
-						<tr>
-							<td><br /></td>
-
-						</tr>
-						
-						<TABLE id="dataTable" width="50%" border="1" >
-                <thead>
-                    <tr >
-                        <td class="headerText">From Date</td>
-                        <td class="headerText">To Date</td>                       
-                        <td class="headerText">Holiday Name</td>
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-                            </TABLE>
-						<tr>
-							<td><br /></td>
-						</tr><tr>
-							<td><br /></td>
-						</tr>
-						<tr>
-							<td width="30%" class="alignRight"></td>
-							<td width="30%" class="alignRight">&nbsp;&nbsp;&nbsp;&nbsp;
-								<button id="save">Save</button>
-							</td>
 						</tr>
 						
 					</table>
-				</div>
-			</div>
-			</div>
-		</div>
 
 		<div style="overflow: scroll; height: 600px">
 			<table width="100%">
 				<tr>
-					<td class="headerTD">Holidays List </td>
+					<td class="headerTD">Weekly Off List </td>
 				</tr>
 			</table>
 			<table width="100%" border="0" style="border-color: #4b6a84;"
-				id="myTable">
+				id="myTableWeekOff">
 
 				<thead>
 					<tr>
-						<th class="headerText"><input type="checkbox" id="chckHead" /></th>
-						<th title="click to sort" class="headerText">Holidays Name<img
+						<th class="headerText"><input type="checkbox" id="chckHeadWeekOff" /></th>
+						<th title="click to sort" class="headerText">Weekly Off Day<img
 							alt=" " style="position: relative; top: 4px;"
 							src="/vision/css/dataTable/images/sort_both.png" /></th>
-						<th title="click to sort" class="headerText">From Date<img
-							alt=" " style="position: relative; top: 4px;"
-							src="/vision/css/dataTable/images/sort_both.png" /></th>
-						<th title="click to sort" class="headerText">To Date<img
+						<th title="click to sort" class="headerText">Academic Year<img
 							alt=" " style="position: relative; top: 4px;"
 							src="/vision/css/dataTable/images/sort_both.png" />&nbsp;&nbsp;
 						</th>
@@ -660,27 +750,26 @@ for(Cookie cookie : cookies){
 
 				<tbody>
 
-					<c:forEach items="${holidaysList}" var="holidaysList">
+					<c:forEach items="${weekOffList}" var="weekOffList">
 
 						<tr style="border-color: #000000" border="1" cellpadding="1"
 							cellspacing="1">
-							<td class="dataText"><input type="checkbox" id="<c:out value="${holidaysList.shid}"/>" class="chcktbl" name="holidayid" value="<c:out value="${holidaysList.shid}"/>" /></td>
-							<td class="dataText"><c:out value="${holidaysList.holidayname}" /></td>
-							<td class="dataText"><c:out value="${holidaysList.fromdate}" /></td>
-							<td class="dataText"><c:out value="${holidaysList.todate}" /></td>
+							<td class="dataText"><input type="checkbox" id="weekoff_<c:out value="${weekOffList.wid}"/>" class="chcktblweekoff" name="weekoffid" value="<c:out value="${weekOffList.wid}"/>" /></td>
+							<td class="dataText"><c:out value="${weekOffList.weeklyoffday}" /></td>
+							<td class="dataText"><c:out value="${weekOffList.academicyear}" /></td>
 						</tr>
 					</c:forEach>
 
-
-
-
 				</tbody>
 				<tfoot><tr>
-                            <td  class="footerTD" colspan="2" ><button id="delete">Delete</button> 
+                            <td  class="footerTD" colspan="2" ><button id="deleteweekoff">Delete</button> 
                     
                         </tr></tfoot>
 			</table>
 
+		</div>
+				</div>
+			</div>
 		</div>
 
 	</form>

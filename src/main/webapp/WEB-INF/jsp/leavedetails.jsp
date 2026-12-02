@@ -326,7 +326,7 @@
         	            primary: "ui-icon-trash"
         	        }
         	    }).click(function() {
-        	    	if (confirm('Are you sure you want to delete the fees category?')) {
+        	    	if (confirm('Are you sure you want to delete?')) {
         	    		deleteRecord();
         				}
         	    	 return false;
@@ -382,7 +382,7 @@
             function deleteRecord() {
 
                 var form1 = document.getElementById("form1");
-                form1.action = "/vision/FeesProcess/deleteFeesCategory";
+                form1.action = "/vision/HrProcess/deleteAssignedLeaves";
                 form1.submit();
 
             }
@@ -438,7 +438,7 @@ for(Cookie cookie : cookies){
                                     <label>
                                         <label> <select name="academicyear" id="academicyear" required
 									style="width: 140px">
-										<option selected value="${currentAcademicYear}"> ${currentAcademicYear}(Current Year)</option>
+										<option selected value="${currentAcademicYear}"> ${currentAcademicYear}</option>
 										<c:forEach var="year" items="${previousAcademicYears}">
         										<option value="${year}">${year}</option>
     									</c:forEach>
@@ -501,18 +501,11 @@ for(Cookie cookie : cookies){
 
                     <thead>
                         <tr  >
-                            
-                            <th title="click to sort" class="headerText"></th>
-                            <th title="click to sort" class="headerText"></th>
                             <th title="click to sort" class="headerText"><input type="checkbox" id="chckHead" /></th>
                             <th title="click to sort" class="headerText">Leave Type Name</th>
-                            <th title="click to sort" class="headerText">Number Of Leaves&nbsp;</th>
-                            <th title="click to sort" class="headerText"></th>
-                            <th title="click to sort" class="headerText"></th>
-                            <th title="click to sort" class="headerText"></th>
-                             
-
-
+                            <th title="click to sort" class="headerText">Number Of Leaves</th>
+                            <th title="click to sort" class="headerText">Utilized Leaves</th>
+                            <th title="click to sort" class="headerText">Remaining Leaves</th>
                         </tr>
                     </thead>
 
@@ -520,14 +513,14 @@ for(Cookie cookie : cookies){
                         <c:forEach items="${leavedetailslist}" var="leavedetailslist">
 
                             <tr class="trClass" style="border-color:#000000" border="1"  cellpadding="1"  cellspacing="1" >
-                              	<td class="dataText"></td>
-                               	<td class="dataText"></td>
                                 <td class="dataText"><input type="checkbox"  class = "chcktb2"
 								id="<c:out value="${leavedetailslist.idleavedetails}"/>" 
 								name="idleavedetails" 
 								value="<c:out value="${leavedetailslist.idleavedetails}"/>"></td>
                                 <td class="dataText"><c:out value="${leavedetailslist.leaveTypeMaster.leavetypename}"/></td>
                                 <td class="dataText"><c:out value="${leavedetailslist.numberofleaves}"/></td>
+                                <td class="dataText"><c:out value="${leavedetailslist.utilizedleaves}"/></td>
+                                <td class="dataText"><c:out value="${leavedetailslist.remainingleaves}"/></td>
                             </tr>
                         </c:forEach>
                     </tbody>
@@ -543,13 +536,7 @@ for(Cookie cookie : cookies){
                                     </tr>
                                     <tr>
                                         <td align="left">
-											&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-											&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-                                            <button id="delete" >
-                                            Delete</button>
-
-                                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-
+                                            <button id="delete" >Delete</button>
                                         </td>
 
                                     </tr>
