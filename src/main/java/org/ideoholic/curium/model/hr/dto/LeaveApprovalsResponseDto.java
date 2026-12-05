@@ -11,4 +11,5 @@ public class LeaveApprovalsResponseDto {
 
     private List<Leaveapplication> listLeaveApplication;
     private boolean success;
+    private String message;
 }
