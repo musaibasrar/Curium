@@ -71,7 +71,7 @@ public class StampFeesService {
 		String querySub = "";
 
 		if (StringUtils.hasLength(studentname)) {
-			querySub = " parents.Student.name like '%" + studentname + "%' AND parents.Student.branchid="+Integer.parseInt(branchId);
+			querySub = " parents.student.name like '%" + studentname + "%' AND parents.student.branchid="+Integer.parseInt(branchId);
 		}else {
 		
 		String studentType = searchStudentDto.getStudentType();
@@ -81,36 +81,36 @@ public class StampFeesService {
 		switch (studentType) {
 		case "Active":
 			if (!classStudying.equalsIgnoreCase("")) {
-				querySub = " (parents.Student.classstudying like '"
-						+ classStudying + "') AND parents.Student.archive=0 and parents.Student.passedout=0 AND parents.Student.droppedout=0 and parents.Student.leftout=0 AND parents.Student.branchid="+Integer.parseInt(branchId)+" order by parents.Student.admissionnumber ASC";
+				querySub = " (parents.student.classstudying like '"
+						+ classStudying + "') AND parents.student.archive=0 and parents.student.passedout=0 AND parents.student.droppedout=0 and parents.student.leftout=0 AND parents.student.branchid="+Integer.parseInt(branchId)+" order by parents.student.admissionnumber ASC";
 			}
 			break;
 			
 		case "InActive":
 			if (!classStudying.equalsIgnoreCase("")) {
-				querySub = " (parents.Student.classstudying like '"
-						+ classStudying + "') AND (parents.Student.archive=1 or parents.Student.passedout=1 or parents.Student.droppedout=1 or parents.Student.leftout=1) AND parents.Student.branchid="+Integer.parseInt(branchId)+" order by parents.Student.admissionnumber ASC";
+				querySub = " (parents.student.classstudying like '"
+						+ classStudying + "') AND (parents.student.archive=1 or parents.student.passedout=1 or parents.student.droppedout=1 or parents.student.leftout=1) AND parents.student.branchid="+Integer.parseInt(branchId)+" order by parents.student.admissionnumber ASC";
 			}
 			break;
 			
 		case "Passedout":
 			if (!classStudying.equalsIgnoreCase("")) {
-				querySub = " (parents.Student.classstudying like '"
-						+ classStudying + "') AND (parents.Student.archive=1 or parents.Student.passedout=1 or parents.Student.droppedout=1 or parents.Student.leftout=1) AND parents.Student.branchid="+Integer.parseInt(branchId)+" order by parents.Student.admissionnumber ASC";
+				querySub = " (parents.student.classstudying like '"
+						+ classStudying + "') AND (parents.student.archive=1 or parents.student.passedout=1 or parents.student.droppedout=1 or parents.student.leftout=1) AND parents.student.branchid="+Integer.parseInt(branchId)+" order by parents.student.admissionnumber ASC";
 			}
 			break;
 			
 		case "All":
 			if (!classStudying.equalsIgnoreCase("")) {
-				querySub = " (parents.Student.classstudying like '"
-						+ classStudying + "') AND parents.Student.branchid="+Integer.parseInt(branchId)+" order by parents.Student.admissionnumber ASC";
+				querySub = " (parents.student.classstudying like '"
+						+ classStudying + "') AND parents.student.branchid="+Integer.parseInt(branchId)+" order by parents.student.admissionnumber ASC";
 			}
 			break;	
 			
 		default:
 			if (!classStudying.equalsIgnoreCase("")) {
-				querySub = querySub + " (parents.Student.classstudying like '"
-						+ classStudying + "') AND parents.Student.archive=0 and parents.Student.passedout=0 AND parents.Student.droppedout=0 and parents.Student.leftout=0 AND parents.Student.branchid="+Integer.parseInt(branchId)+" order by parents.Student.admissionnumber ASC";
+				querySub = querySub + " (parents.student.classstudying like '"
+						+ classStudying + "') AND parents.student.archive=0 and parents.student.passedout=0 AND parents.student.droppedout=0 and parents.student.leftout=0 AND parents.student.branchid="+Integer.parseInt(branchId)+" order by parents.student.admissionnumber ASC";
 			}
 			break;	
 			
