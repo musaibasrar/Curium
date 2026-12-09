@@ -506,6 +506,7 @@ for(Cookie cookie : cookies){
             <div>
                 <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/otherFeesView">Bus Fees Category</a>
                 <a class="menu-link" target="mainFrame" href="/vision/StampFeesProcess/showOtherFeesDetails">Bus Fee Stamp</a>
+                <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/otherFeesCategoryClone">Clone Bus Fees Category</a>
 
             </div>
             
