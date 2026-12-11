@@ -32,30 +32,25 @@ public class AttendanceActionAdapter {
     private AttendanceService attendanceService;
 
     public boolean markStaffAttendance() {
-        AttendanceService attendanceService = new AttendanceService(request, response);
 
         MarkStaffAttendanceDto markStaffAttendanceDto = new MarkStaffAttendanceDto();
         markStaffAttendanceDto.setAttendanceIds(request.getParameterValues("externalIDs"));
         markStaffAttendanceDto.setStaffAttendanceStatus(request.getParameterValues("staffAttendanceStatus"));
         markStaffAttendanceDto.setInTime(request.getParameterValues("intime"));
         markStaffAttendanceDto.setOutTime(request.getParameterValues("outtime"));
-        markStaffAttendanceDto.setBranchId(Integer.parseInt(httpSession.getAttribute(BRANCHID).toString()));
-        markStaffAttendanceDto.setCurrentAcademicYear(httpSession.getAttribute(CURRENTACADEMICYEAR).toString());
 
-        ResultResponse resultResponse = attendanceService.markStaffAttendance(markStaffAttendanceDto);
+        ResultResponse resultResponse = attendanceService.markStaffAttendance(markStaffAttendanceDto, httpSession.getAttribute(BRANCHID).toString(), httpSession.getAttribute(CURRENTACADEMICYEAR).toString());
 
         return resultResponse.isSuccess();
     }
 
     public boolean updateStaffAttendanceDetails() {
-        AttendanceService attendanceService = new AttendanceService(request, response);
 
         UpdateStaffAttendanceDetailsDto updateStaffAttendanceDetailsDto = new UpdateStaffAttendanceDetailsDto();
         updateStaffAttendanceDetailsDto.setAttendanceIds(request.getParameterValues("attandanceIDs"));
         updateStaffAttendanceDetailsDto.setStudentAttendanceStatus(request.getParameterValues("staffAttendanceStatus"));
-        updateStaffAttendanceDetailsDto.setCurrentAcademicYear(httpSession.getAttribute(CURRENTACADEMICYEAR).toString());
 
-        ResultResponse resultResponse = attendanceService.updateStaffAttendanceDetails(updateStaffAttendanceDetailsDto);
+        ResultResponse resultResponse = attendanceService.updateStaffAttendanceDetails(updateStaffAttendanceDetailsDto, httpSession.getAttribute(CURRENTACADEMICYEAR).toString());
 
         return resultResponse.isSuccess();
     }
@@ -368,15 +363,20 @@ public class AttendanceActionAdapter {
     }
 
     public boolean downloadFile() {
-        AttendanceService attendanceService = new AttendanceService(request, response);
+    	ResultResponse resultResponse = attendanceService.downloadFile();
 
-        return attendanceService.downloadFile();
+        return resultResponse.isSuccess();
     }
 
 	public boolean attendanceSummaryReport() {
-        AttendanceService attendanceService = new AttendanceService(request, response);
-        ResultResponse resultResponse = attendanceService.attendanceSummaryReport(httpSession.getAttribute(BRANCHID).toString(),request.getParameter("attendancedate").toString());
-        request.setAttribute("studentAttendanceMap", resultResponse.getResultList());
+
+        StudentAttendanceDetailsDto dto = new StudentAttendanceDetailsDto();
+        dto.setDateOfAttendance(request.getParameter("attendancedate"));
+
+        StudentAttendanceMonthlyResponseDto resultResponse = attendanceService.attendanceSummaryReport(dto, httpSession.getAttribute(BRANCHID).toString());
+        request.setAttribute("studentAttendanceMap", resultResponse.getClassSecAttendanceList());
+        request.setAttribute("present", resultResponse.getTotalPresent());
+        request.setAttribute("absent", resultResponse.getTotalAbsent());
 
         return resultResponse.isSuccess();
     }

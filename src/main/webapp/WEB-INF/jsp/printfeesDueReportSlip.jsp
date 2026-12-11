@@ -4,252 +4,411 @@
     Author     : Musaib
 --%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="java.util.LinkedHashMap"%>
+<%@page import="java.util.Map"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-    "http://www.w3.org/TR/html4/loose.dtd">
-
+<!DOCTYPE html>
 <html>
 <head>
 <title>Print Fee Dues Reminder</title>
 <style type="text/css">
+    * {
+        box-sizing: border-box;
+    }
+
     body {
         font-family: Arial, Helvetica, sans-serif;
         margin: 0;
-        padding: 20px;
-        background-color: #ffffff;
-        color: #111111;
+        padding: 10px;
+        background-color: #f4f4f4;
+        color: #000000;
     }
 
-    .reminder-card {
-        border: 1.5px solid #4a677d;
-        border-radius: 18px;
-        padding: 28px 45px;
-        max-width: 780px;
-        margin: 0 auto 25px auto;
-        box-sizing: border-box;
-        page-break-inside: avoid;
-    }
-
-    .school-title {
-        text-align: center;
-        color: #1a3a54;
-        font-size: 24px;
-        font-weight: bold;
-        margin: 0 0 6px 0;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
-
-    .school-subtitle {
-        text-align: center;
-        font-size: 14px;
-        color: #222222;
-        margin: 0 0 24px 0;
-        text-transform: uppercase;
-    }
-
-    .notice-heading {
-        text-align: center;
-        font-size: 17px;
-        font-weight: bold;
-        color: #111111;
-        margin: 0 0 26px 0;
-        text-transform: uppercase;
-    }
-
-    .field-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        margin-bottom: 18px;
-        font-size: 15px;
-    }
-
-    .field-group {
-        display: flex;
-        align-items: baseline;
-    }
-
-    .field-label {
-        font-weight: bold;
-        margin-right: 6px;
-        white-space: nowrap;
-    }
-
-    .underline-value {
-        border-bottom: 1px solid #222222;
-        display: inline-block;
-        padding: 0 8px 2px 8px;
-        font-weight: bold;
-        text-align: left;
-    }
-
-    .w-name {
-        min-width: 340px;
-    }
-
-    .w-class {
-        min-width: 110px;
-    }
-
-    .w-fee {
-        min-width: 170px;
-    }
-
-    .w-date {
-        min-width: 120px;
-        text-align: center;
-    }
-
-    .salutation {
-        font-size: 15px;
-        margin: 24px 0 12px 0;
-    }
-
-    .body-copy {
-        font-size: 15px;
-        line-height: 1.55;
-        margin: 0 0 20px 0;
-    }
-
-    .important-warning {
-        text-align: center;
-        color: #9e1b1b;
-        font-weight: bold;
-        font-size: 14.5px;
-        line-height: 1.5;
-        margin: 20px 0 28px 0;
-    }
-
-    .card-footer {
+    /* Non-printable toolbar for quick editing & printing */
+    .no-print-toolbar {
+        max-width: 210mm;
+        margin: 0 auto 10px auto;
+        padding: 8px 12px;
+        background: #1a3a54;
+        color: #ffffff;
+        border-radius: 6px;
         display: flex;
         justify-content: space-between;
         align-items: center;
+        font-size: 13px;
+    }
+
+    .no-print-toolbar button {
+        background: #ffffff;
+        color: #1a3a54;
+        border: none;
+        padding: 6px 14px;
         font-weight: bold;
-        font-size: 14px;
-        padding-right: 40px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    /* Full-width A4 single-column stack (fits 6+ slips per A4 page) */
+    .slips-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 3mm;
+        width: 200mm;
+        margin: 0 auto;
+        background: #ffffff;
+    }
+
+    .reminder-slip {
+        width: 100%;
+        border: 1.5px solid #000000;
+        padding: 5px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        background-color: #ffffff;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    /* Header Section */
+    .slip-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 2px;
+    }
+
+    .header-spacer {
+        width: 25%;
+    }
+
+    .slip-header {
+        width: 50%;
+        text-align: center;
+        line-height: 1.15;
+    }
+
+    .school-title {
+        font-size: 13.5px;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .notice-heading {
+        font-size: 12px;
+        font-weight: bold;
+        margin: 1px 0 0 0;
+    }
+
+    .date-row {
+        width: 25%;
+        text-align: right;
+        font-size: 11px;
+        font-weight: bold;
+    }
+
+    /* Middle Two-Column Content across full width */
+    .slip-body {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-top: 2px;
+    }
+
+    .student-info {
+        width: 62%;
+        font-size: 11px;
+        line-height: 1.32;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .student-details-left {
+        width: 72%;
+    }
+
+    .student-info .bold-line {
+        font-weight: bold;
+    }
+
+    .info-field {
+        margin-top: 1px;
+    }
+
+    .info-label {
+        display: inline-block;
+        font-weight: bold;
+        min-width: 82px;
+    }
+
+    .info-val {
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .class-line {
+        width: 28%;
+        text-align: right;
+        font-weight: bold;
+        font-size: 11px;
+        padding-bottom: 1px;
+    }
+
+    /* Right Side Fee Breakdown */
+    .fee-details-box {
+        width: 34%;
+        font-size: 10.5px;
+    }
+
+    .fee-details-title {
+        font-weight: bold;
+        text-decoration: underline;
+        margin-bottom: 1px;
+        font-size: 11px;
+    }
+
+    .fee-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .fee-table td {
+        padding: 0.5px 2px;
+        vertical-align: top;
+    }
+
+    .fee-table td.amt {
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .total-row td {
+        border-top: 1px solid #000000;
+        border-bottom: 1px solid #000000;
+        font-weight: bold;
+        padding: 1.5px 2px;
+        font-size: 11px;
+    }
+
+    /* Footer Warning (Editable) + H.M Signature */
+    .slip-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-top: 6px;
+        gap: 8px;
+        font-size: 10.5px;
+    }
+
+    .editable-notice {
+        font-size: 10px;
+        line-height: 1.25;
+        font-weight: 600;
+        width: 85%;
+        padding: 1px 2px;
+        border: 1px dashed transparent;
+    }
+
+    .editable-notice:hover,
+    .editable-notice:focus {
+        border-color: #4a677d;
+        background-color: #fffde7;
+        outline: none;
+    }
+
+    .hm-sign {
+        font-size: 11px;
+        font-weight: bold;
+        text-align: right;
+        white-space: nowrap;
+        padding-right: 4px;
     }
 
     @media print {
         body {
             padding: 0;
             margin: 0;
+            background: #ffffff;
+        }
+        .no-print-toolbar {
+            display: none !important;
         }
         @page {
-            margin: 1cm;
-            size: auto;
+            size: A4 portrait;
+            margin: 5mm 5mm;
         }
-        .reminder-card {
-            margin-bottom: 18px;
+        .slips-stack {
+            width: 100%;
+            gap: 2.5mm;
+        }
+        .editable-notice {
+            border: none !important;
+            background: transparent !important;
         }
     }
 </style>
 
 <script type="text/javascript">
-    window.onload = function() {
-        window.print();
-    };
+    // Syncs edits made to the first slip's warning note across all slips on the page
+    function syncWarningText(sourceEl) {
+        var allNotices = document.querySelectorAll('.editable-notice');
+        for (var i = 0; i < allNotices.length; i++) {
+            if (allNotices[i] !== sourceEl) {
+                allNotices[i].innerHTML = sourceEl.innerHTML;
+            }
+        }
+    }
 </script>
 </head>
 
 <body>
 <fmt:setLocale value="en_IN" scope="session"/>
-<%-- Instantiate current date for Notice Date --%>
 <jsp:useBean id="now" class="java.util.Date" />
-<fmt:formatDate var="currentDateStr" value="${now}" pattern="dd / MM / yyyy" />
+<fmt:formatDate var="currentDateStr" value="${now}" pattern="dd-MM-yyyy" />
 
-<%-- Safely handle deadline whether it is a java.util.Date or a String --%>
+<%-- Format deadline date as dd-MM-yyyy to match slip format --%>
 <c:catch var="dateFormatError">
-    <fmt:formatDate var="formattedDeadline" value="${deadline}" pattern="dd / MM / yyyy" />
+    <fmt:formatDate var="formattedDeadline" value="${deadline}" pattern="dd-MM-yyyy" />
 </c:catch>
 <c:if test="${not empty dateFormatError or empty formattedDeadline}">
     <c:set var="formattedDeadline" value="${deadline}" />
 </c:if>
 
+<div class="no-print-toolbar">
+    <span>Tip: Click the bottom notice text on any slip to edit before printing.</span>
+    <button type="button" onclick="window.print()">Print Slips</button>
+</div>
+
 <form method="post">
+    <div class="slips-stack">
+        <c:forEach items="${studentfeesreportlist}" var="studentReport" varStatus="status">
+            
+            <%-- Initialize a LinkedHashMap per student to hold grouped category totals --%>
+            <%
+                Map<String, Double> groupedFees = new LinkedHashMap<String, Double>();
+                pageContext.setAttribute("groupedFees", groupedFees);
+            %>
+            <c:set var="DueAmount" value="0" />
 
-    <c:forEach items="${studentfeesreportlist}" var="studentfeesreportlist" varStatus="status">
-        
-        <%-- Calculate Student Due Amount from Fees Structure --%>
-        <c:set var="DueAmount" value="0" />
-        <c:forEach items="${studentfeesreportlist.studentFeesStructure}" var="studentfeescatagorydetails">
-            <c:set var="DueAmount" value="${DueAmount + studentfeescatagorydetails.feesamount - studentfeescatagorydetails.feespaid - studentfeescatagorydetails.concession - studentfeescatagorydetails.waiveoff}" />
+            <c:forEach items="${studentReport.studentFeesStructure}" var="feeItem">
+                <c:set var="catDue" value="${feeItem.feesamount - feeItem.feespaid - feeItem.concession - feeItem.waiveoff}" />
+                <c:set var="DueAmount" value="${DueAmount + catDue}" />
+
+                <c:if test="${catDue > 0}">
+                    <c:set var="rawCatName" value="${feeItem.feescategory.feescategoryname}" />
+                    <%
+                        String rawName = (String) pageContext.getAttribute("rawCatName");
+                        double amount = ((Number) pageContext.getAttribute("catDue")).doubleValue();
+
+                        if (rawName != null) {
+                            // Remove full and abbreviated month names (case-insensitive)
+                            String cleanedName = rawName.replaceAll(
+                                "(?i)\\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\\b",
+                                ""
+                            );
+                            // Clean up leftover separators (-, /, :, parentheses) and extra spaces
+                            cleanedName = cleanedName.replaceAll("\\(\\s*\\)", "")
+                                                     .replaceAll("^[\\s\\-/:]+|[\\s\\-/:]+$", "")
+                                                     .replaceAll("\\s{2,}", " ")
+                                                     .trim();
+
+                            if (cleanedName.isEmpty()) {
+                                cleanedName = rawName.trim();
+                            }
+
+                            // Match existing category name (case-insensitive) and sum fees
+                            String matchedKey = null;
+                            for (String existingKey : groupedFees.keySet()) {
+                                if (existingKey.equalsIgnoreCase(cleanedName)) {
+                                    matchedKey = existingKey;
+                                    break;
+                                }
+                            }
+
+                            if (matchedKey != null) {
+                                groupedFees.put(matchedKey, groupedFees.get(matchedKey) + amount);
+                            } else {
+                                groupedFees.put(cleanedName, amount);
+                            }
+                        }
+                    %>
+                </c:if>
+            </c:forEach>
+
+            <%-- Only print reminder slips for students with pending dues --%>
+            <c:if test="${DueAmount > 0}">
+                <div class="reminder-slip">
+                    
+                    <!-- Top Header -->
+                    <div class="slip-header-row">
+                        <div class="header-spacer"></div>
+                        <div class="slip-header">
+                            <div class="school-title"><c:out value="${branchname}" /></div>
+                            <div class="notice-heading">Fee Reminder</div>
+                        </div>
+                        <div class="date-row">Date. <c:out value="${currentDateStr}" /></div>
+                    </div>
+
+                    <!-- Middle Body: Student Info (Left) & Fee Breakdown (Right) -->
+                    <div class="slip-body">
+                        <div class="student-info">
+                            <div class="student-details-left">
+                                <div class="bold-line">Dear Parents,</div>
+                                <div class="bold-line">Pay the Fee Due of your child</div>
+                                
+                                <div class="info-field">
+                                    <span class="info-label">Name:</span>
+                                    <span class="info-val"><c:out value="${studentReport.parents.student.name}" /></span>
+                                </div>
+                                <div class="info-field">
+                                    <span class="info-label">Fathers Name:</span>
+                                    <span class="info-val"><c:out value="${studentReport.parents.fathersname}" /></span>
+                                </div>
+                            </div>
+                            <div class="class-line">
+                                Class:-<c:out value="${fn:replace(studentReport.parents.student.classstudying, '--', '-')}" />
+                            </div>
+                        </div>
+
+                        <div class="fee-details-box">
+                            <div class="fee-details-title">Fee Due Details</div>
+                            <table class="fee-table">
+                                <c:forEach items="${groupedFees}" var="entry">
+                                    <tr>
+                                        <td><c:out value="${entry.key}" />:</td>
+                                        <td class="amt">
+                                            <fmt:formatNumber type="number" groupingUsed="false" maxFractionDigits="0" value="${entry.value}" />
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                                <tr class="total-row">
+                                    <td>Total Balance:</td>
+                                    <td class="amt">
+                                        <fmt:formatNumber type="number" groupingUsed="false" maxFractionDigits="0" value="${DueAmount}" />
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Footer: Editable Warning & H.M -->
+                    <div class="slip-footer">
+                        <div class="editable-notice" contenteditable="true" oninput="syncWarningText(this)">
+                            Pay the fee before Date. <c:out value="${formattedDeadline}" /><br/>
+                            otherwise he/she will not be allowed to sit in the class
+                        </div>
+                        <div class="hm-sign">H.M</div>
+                    </div>
+
+                </div>
+            </c:if>
+
         </c:forEach>
-
-        <%-- Only print reminder cards for students with pending dues --%>
-        <c:if test="${DueAmount > 0}">
-            <div class="reminder-card">
-                <div class="school-title">
-                    <c:out value="${branchname}" />
-                </div>
-                <div class="school-subtitle">${branchaddress}</div>
-
-                <div class="notice-heading">FEE DUES &ndash; PAYMENT REMINDER</div>
-
-                <!-- Row 1: Student's Name & Class -->
-                <div class="field-row">
-                    <div class="field-group">
-                        <span class="field-label">Student's Name:</span>
-                        <span class="underline-value w-name">
-                            <c:out value="${studentfeesreportlist.parents.student.name}" />
-                        </span>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Class:</span>
-                        <span class="underline-value w-class">
-                            <c:out value="${fn:replace(studentfeesreportlist.parents.student.classstudying, '--', ' ')}" />
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Row 2: Fee Due & Notice Date (Current Date) -->
-                <div class="field-row">
-                    <div class="field-group">
-                        <span class="field-label">Fee Due:</span>
-                        <span>Rs.&nbsp;</span>
-                        <span class="underline-value w-fee">
-                            <fmt:formatNumber type="number" maxFractionDigits="0" value="${DueAmount}" />
-                        </span>
-                    </div>
-                    <div class="field-group">
-                        <span class="field-label">Notice Date:</span>
-                        <span class="underline-value w-date">
-                            <c:out value="${currentDateStr}" />
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Row 3: Last Date for Payment (Request Attribute: deadline) -->
-                <div class="field-row">
-                    <div class="field-group">
-                        <span class="field-label">Last Date for Payment:</span>
-                        <span class="underline-value w-date">
-                            <c:out value="${formattedDeadline}" />
-                        </span>
-                    </div>
-                </div>
-
-                <div class="salutation">Dear Parent/Guardian,</div>
-
-                <div class="body-copy">
-                    This is to inform you that the above-mentioned fee amount is pending. Kindly clear the dues on or before the payment last date mentioned above to avoid any inconvenience.
-                </div>
-
-                <div class="important-warning">
-                    IMPORTANT: If the pending fee is not paid by the given date, your child will not be permitted to attend classes until the dues are cleared.
-                </div>
-
-                <div class="card-footer">
-                    <span>For any clarification, please contact the school office.</span>
-                    <span>HEADMASTER</span>
-                </div>
-            </div>
-        </c:if>
-
-    </c:forEach>
-
+    </div>
 </form>
 </body>
-</html>                
+</html>

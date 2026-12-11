@@ -123,7 +123,7 @@
 //allow access only if session exists
 String user = null;
 if(session.getAttribute("userAuth") == null){
-	response.sendRedirect("/abc/UserProcess/sessionTimeOut");
+	response.sendRedirect("/nationaleducationsociety/UserProcess/sessionTimeOut");
 }else user = (String) session.getAttribute("userAuth");
 String userName = null;
 String sessionID = null;
@@ -137,11 +137,11 @@ for(Cookie cookie : cookies){
 %>
 
     <frameset    rows="139,*"frameborder="0" border="0" framespacing="0"  >
-        <frame   src="/abc/header"   name="topFrame" scrolling="NO" noresize frameborder="0">
+        <frame   src="/nationaleducationsociety/header"   name="topFrame" scrolling="NO" noresize frameborder="0">
 
             <frameset  cols="175,*" frameborder="0" border="0" framespacing="0">
-                <frame  src="/abc/left_reception" name="leftFrame" scrolling="NO"  frameborder="1"   />
-                <frame src="/abc/StudentProcess/viewAll" name="mainFrame" scrolling="yes" />
+                <frame  src="/nationaleducationsociety/left_reception" name="leftFrame" scrolling="NO"  frameborder="1"   />
+                <frame src="/nationaleducationsociety/StudentProcess/viewAll" name="mainFrame" scrolling="yes" />
             </frameset>
 
    

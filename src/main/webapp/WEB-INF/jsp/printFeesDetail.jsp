@@ -8,573 +8,358 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-    "http://www.w3.org/TR/html4/loose.dtd">
-
+<!DOCTYPE html>
 <html>
-<title>FEES RECIEPT</title>
 <head>
+<title>FEES RECEIPT</title>
 <style type="text/css">
+* {
+    box-sizing: border-box;
+}
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    font-family: Tahoma, sans-serif;
+}
+
+/* Full A4 container (296mm avoids 1px overflow onto a blank 2nd page) */
+.a4-page {
+    width: 210mm;
+    height: 296mm;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Exactly half of A4 */
+.receipt-half {
+    height: 148mm;
+    width: 100%;
+    padding: 8mm 10mm;
+    display: flex;
+    flex-direction: column;
+    page-break-inside: avoid;
+}
+
+/* Dotted cut line right at the center of the A4 page */
+.receipt-half.top-half {
+    border-bottom: 1.5px dotted #000;
+}
+
+/* Rounded receipt border that fills the fixed half-page */
+.receipt-box {
+    border: 1px solid #000;
+    border-radius: 15px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Middle section expands/shrinks so footer stays pinned to the bottom */
+.particulars-section {
+    flex: 1;
+    overflow: hidden;
+}
+
+.footer-section {
+    margin-top: auto;
+    padding-bottom: 4px;
+}
+
 .dataText {
-	font-family: Tahoma;
-	color: black;
-	font-size: 10px;
-	letter-spacing: normal;
-	text-align: center;
-	fon
+    font-family: Tahoma, sans-serif;
+    color: black;
+    font-size: 10px;
+    letter-spacing: normal;
+    text-align: center;
 }
 
 .headerText {
-	width: 10px;
-	font-family: Tahoma;
-	font-size: 12px;
-	color: black;
-	font-weight: normal;
-	width: auto;
-	height: 22px;
-	vertical-align: middle;
-	text-align: center;
-}
-
-.headerTextLeft {
-	width: 10px;
-	font-family: Tahoma;
-	font-size: 12px;
-	color: #FFFFFF;
-	font-weight: normal;
-	width: auto;
-	height: 22px;
-	vertical-align: middle;
-	text-align: left;
-}
-
-.dataTextBold {
-	font-weight: bold;
-	font-family: Tahoma;
-	color: black;
-	font-size: 12px;
-	letter-spacing: normal;
-	text-align: center;
+    font-family: Tahoma, sans-serif;
+    font-size: 12px;
+    color: black;
+    font-weight: normal;
+    height: 22px;
+    vertical-align: middle;
+    text-align: center;
 }
 
 .dataTextBoldLeft {
-	font-weight: normal;
-	font-family: Tahoma;
-	color: black;
-	font-size: 8px;
-	letter-spacing: normal;
-	text-align: left;
+    font-weight: normal;
+    font-family: Tahoma, sans-serif;
+    color: black;
+    font-size: 13px;
+    letter-spacing: normal;
+    text-align: left;
 }
 
 .dataTextBoldCenter {
-	font-weight: normal;
-	font-family: Tahoma;
-	color: black;
-	font-size: 24px;
-	letter-spacing: normal;
-	text-align: center;
+    font-weight: normal;
+    font-family: Tahoma, sans-serif;
+    color: black;
+    font-size: 22px;
+    letter-spacing: normal;
+    text-align: center;
 }
 
-.addressLine{
-	font-weight: normal;
-	font-family: ariel;
-	color: black;
-	font-size: 16px;
-	letter-spacing: normal;
-	text-align: center;
+.addressLine {
+    font-weight: normal;
+    font-family: Arial, sans-serif;
+    color: black;
+    font-size: 14px;
+    letter-spacing: normal;
+    text-align: center;
 }
 
+hr {
+    margin: 2px 0;
+    border: 0;
+    border-top: 1px solid #000;
+}
 
+@media print {
+    .header, .hide {
+        visibility: hidden;
+    }
+    body {
+        margin: 0;
+        padding: 0;
+    }
+}
 </style>
-
-
-<!-- <style type="text/css">
-
-        @media print {
-            .fontsize { font-size: 15px ;
-                        font-weight: bold;
-                        font-family: 'Times New Roman';
-                        
-                        
-            }
-            .header,.hide { visibility: hidden }
-            .bodymargin{
-            	margin-top: 0px;
-                margin-left: 0px ;
-                margin-right: 0px;
-            }
-            
-        }
-        
-        @page {
-              size: auto;   /* auto is the current printer page size */
-           	  margin: 0mm;  /* this affects the margin in the printer settings */ 
-            
-        }
-
-        @media screen {
-            .fontsize { font-size: 15px;
-                        font-weight: bold;
-                        font-family: 'Times New Roman'
-            }
-            .bodymargin{
-                margin-left: 0px ;
-                margin-right: 0px;
-            }
-        }
-    </style> -->
-    
-    <style type="text/css">
-
-	
-
 </head>
 
+<body>
+<form method="post" style="margin: 0; padding: 0;">
+    <div class="a4-page">
 
+        <!-- ================= RECEIPT 1 (TOP HALF) ================= -->
+        <div class="receipt-half top-half">
+            <div class="receipt-box">
+                <!-- Header & Student Info -->
+                <div class="top-section">
+                    <table style="border-collapse: collapse; margin: 4px auto;">
+                        <tr>
+                            <td><img src="/nationaleducationsociety/images/nationaleducationsociety${branchid}.jpg" width="65" height="72"/></td>
+                            <td>
+                                <label class="dataTextBoldCenter" style="text-transform: uppercase;">${branchname}</label><br>
+                                <label class="addressLine">${branchaddress}</label><br>
+                                <label class="addressLine">Contact: ${branchcontact}</label>
+                            </td>
+                        </tr>
+                    </table>
 
+                    <hr>
 
-        @media print {
-            .fontsize { font-size: 15px ;
-                        font-weight: bold;
-                        font-family: 'Times New Roman';
-                        
-                        
-            }
-            .header,.hide { visibility: hidden }
-            .bodymargin{
-                margin-left: 0px ;
-                margin-right: 0px;
-            }
-            
-        }
-        
-        @page {
-              
-             margin-left:  1cm;
-             margin-right: 1cm;
-             margin-bottom: 1cm;
-             margin-top: 1cm;
-        }
+                    <table width="100%" style="padding: 4px 8px;">
+                        <tr>
+                            <td class="dataTextBoldLeft" style="width: 45%;">Student Name:&nbsp;<label style="text-transform: capitalize;"><c:out value="${student.name}" /></label></td>
+                            <td class="dataTextBoldLeft">UID:&nbsp;<c:out value="${student.studentexternalid}" /></td>
+                            <td class="dataTextBoldLeft">Receipt No:&nbsp;<c:out value="${receiptinfo.branchreceiptnumber}" /></td>
+                            <td class="dataTextBoldLeft">Year:&nbsp;<c:out value="${receiptinfo.academicyear}" /></td>
+                        </tr>
+                        <tr>
+                            <td class="dataTextBoldLeft" style="width: 45%;">Father's Name:&nbsp;<label style="text-transform: capitalize;"><c:out value="${parents.fathersname}" /></label></td>
+                            <td class="dataTextBoldLeft">Class:&nbsp;<c:out value="${receiptinfo.classsec}" /></td>
+                            <td class="dataTextBoldLeft" colspan="2">Date:&nbsp;<c:out value="${receiptdate}" /></td>
+                        </tr>
+                    </table>
 
-        @media screen {
-            .fontsize { font-size: 15px;
-                        font-weight: bold;
-                        font-family: 'Times New Roman'
-            }
-            .bodymargin{
-                margin-left: 1px ;
-                margin-right: 1px;
-            }
-        }
-    </style>
+                    <hr>
+                </div>
 
+                <!-- Particulars (Flexible Height) -->
+                <div class="particulars-section">
+                    <table width="100%" border="0" style="border-collapse: collapse;">
+                        <tr>
+                            <td class="headerText" style="width: 65%;">Particulars</td>
+                            <td class="headerText" style="width: 35%;">Fees Amount</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><hr></td>
+                        </tr>
+                        <c:forEach items="${feescatmap}" var="feescatmap">
+                            <tr>
+                                <td class="dataText"><c:out value="${feescatmap.key}" /></td>
+                                <td class="dataText">Rs. <c:out value="${feescatmap.value}" /></td>
+                            </tr>
+                        </c:forEach>
+                        <c:if test="${receiptinfo.fine > 0}">
+                            <tr>
+                                <td class="dataText"><c:out value="Fine" /></td>
+                                <td class="dataText">Rs. <c:out value="${receiptinfo.fine}" /></td>
+                            </tr>
+                        </c:if>
+                        <c:if test="${receiptinfo.misc > 0}">
+                            <tr>
+                                <td class="dataText"><c:out value="Misc" /></td>
+                                <td class="dataText">Rs. <c:out value="${receiptinfo.misc}" /></td>
+                            </tr>
+                        </c:if>
+                    </table>
+                </div>
 
+                <!-- Totals & Signatures (Pinned to Bottom) -->
+                <div class="footer-section">
+                    <table width="100%" border="0" style="border-collapse: collapse;">
+                        <tr><td colspan="3"><hr></td></tr>
+                        <tr>
+                            <td class="headerText"></td>
+                            <td class="headerText"></td>
+                            <td class="headerText" style="text-align: right; padding-right: 30px;">
+                                <label style="font-weight: bold;">Total:</label>&nbsp;&nbsp;&nbsp;Rs. <c:out value="${receiptinfo.totalamount}" />
+                            </td>
+                        </tr>
+                        <tr><td colspan="3"><hr></td></tr>
+                        <tr>
+                            <td class="headerText">Total Fees: Rs. ${totalfees}</td>
+                            <td class="headerText">Total fees paid: Rs. ${sumoffees}</td>
+                            <td class="headerText">Total fees Due: Rs. ${dueamount}</td>
+                        </tr>
+                        <tr><td colspan="3"><hr></td></tr>
+                    </table>
 
+                    <table width="100%" border="0">
+                        <tr style="font-size: 10px;">
+                            <td align="left" style="padding-left: 20px;">In Words: <label style="text-transform: capitalize;">Rupees <c:out value="${grandTotal}" /><c:out value="${duplicate}" /></label></td>
+                        </tr>
+                        <tr style="font-size: 10px;">
+                            <td align="left" style="padding-left: 20px;">Note: Fees once deposited will not be refunded under any Circumstances</td>
+                        </tr>
+                    </table>
 
-<body style="text-align: center" class="bodymargin">
-<div style="page-break-inside: avoid;border-collapse:collapse;">
-	<form method="post" class="bodymargin">
-			<div style="border: 1px solid;border-radius: 15px">
-			
-			<table style="page-break-inside: avoid;border-collapse: collapse;margin-left: auto;margin-right: auto;">
-                        		
-			<tr>
-				<td><img src="/abc/images/abc.jpg" width="72" height="80"/></td>
-				<td>
-				<label class="dataTextBoldCenter" style="text-transform: uppercase;">${branchname}</label><br>
-				<label class="addressLine">${branchaddress}</label><br>
-				<label class="addressLine">Contact: ${branchcontact}</label>
-				</td>
-			</tr>
-		</table>
-		
+                    <table width="100%" border="0" style="margin-top: 6px;">
+                        <tr style="font-size: 10px;">
+                            <td align="left" style="padding-left: 20px;">
+                                Payment Mode:&nbsp;${receiptinfo.paymenttype}<br><br>
+                                Cashier Name: <label style="text-transform: capitalize;">${username}&nbsp;&nbsp;&nbsp;</label>
+                                Date&nbsp;:&nbsp;${receiptdate}
+                            </td>
+                            <td>Received with thanks,<br><br>Cashier/Accountant</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-<TABLE  width="100%" border="1" style="border-collapse:collapse;">
-                <tr>
-                    <td colspan="4" ></td>
-                </tr>
-            </TABLE>
+        <!-- ================= RECEIPT 2 (BOTTOM HALF) ================= -->
+        <div class="receipt-half bottom-half">
+            <div class="receipt-box">
+                <!-- Header & Student Info -->
+                <div class="top-section">
+                    <table style="border-collapse: collapse; margin: 4px auto;">
+                        <tr>
+                            <td><img src="/nationaleducationsociety/images/nationaleducationsociety${branchid}.jpg" width="65" height="72"/></td>
+                            <td>
+                                <label class="dataTextBoldCenter" style="text-transform: uppercase;">${branchname}</label><br>
+                                <label class="addressLine">${branchaddress}</label><br>
+                                <label class="addressLine">Contact: ${branchcontact}</label>
+                            </td>
+                        </tr>
+                    </table>
 
-		<table style="padding-left: 5px;">
-		
-			<tr>
-			<td></td>
-			
-			</tr>
-			<tr >
-			
-				<td class="dataTextBoldLeft" style="width: 50%;font-size: 14px;">Student
-					Name:&nbsp;<label style="text-transform: capitalize;font-size: 14px;"><c:out value="${student.name}" /></label>
-				</td>
-			
-				<td class="dataTextBoldLeft" style="font-size: 14px;">UID:&nbsp;<c:out value="${student.studentexternalid}" />
-				</td>
-				
+                    <hr>
 
-				
+                    <table width="100%" style="padding: 4px 8px;">
+                        <tr>
+                            <td class="dataTextBoldLeft" style="width: 45%;">Student Name:&nbsp;<label style="text-transform: capitalize;"><c:out value="${student.name}" /></label></td>
+                            <td class="dataTextBoldLeft">UID:&nbsp;<c:out value="${student.studentexternalid}" /></td>
+                            <td class="dataTextBoldLeft">Receipt No:&nbsp;<c:out value="${receiptinfo.branchreceiptnumber}" /></td>
+                            <td class="dataTextBoldLeft">Year:&nbsp;<c:out value="${receiptinfo.academicyear}" /></td>
+                        </tr>
+                        <tr>
+                            <td class="dataTextBoldLeft" style="width: 45%;">Father's Name:&nbsp;<label style="text-transform: capitalize;"><c:out value="${parents.fathersname}" /></label></td>
+                            <td class="dataTextBoldLeft">Class:&nbsp;<c:out value="${receiptinfo.classsec}" /></td>
+                            <td class="dataTextBoldLeft" colspan="2">Date:&nbsp;<c:out value="${receiptdate}" /></td>
+                        </tr>
+                    </table>
 
-				<td class="dataTextBoldLeft" style="font-size: 14px;">&nbsp;&nbsp;&nbsp;Receipt No:&nbsp;<c:out
-						value="${receiptinfo.branchreceiptnumber}" /> 
-				</td>
-				
-				<td class="dataTextBoldLeft" style="font-size: 14px;">&nbsp;Year:&nbsp;<c:out value="${receiptinfo.academicyear}" />
-				</td>
+                    <hr>
+                </div>
 
-			</tr>
-			<tr>
-			<td></td>
-			</tr>
-			<tr style="font-size: 20px;">
-			<td class="dataTextBoldLeft" style="width: 50%;font-size: 14px;" >Fathers
-					Name:&nbsp;<label style="text-transform: capitalize;"><c:out value="${parents.fathersname}" /></label>
-				</td>
-			
-				<td class="dataTextBoldLeft" style="font-size: 14px;">
-					Class:&nbsp;<c:out value="${receiptinfo.classsec}" />
-				</td>
+                <!-- Particulars (Flexible Height) -->
+                <div class="particulars-section">
+                    <table width="100%" border="0" style="border-collapse: collapse;">
+                        <tr>
+                            <td class="headerText" style="width: 65%;">Particulars</td>
+                            <td class="headerText" style="width: 35%;">Fees Amount</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2"><hr></td>
+                        </tr>
+                        <c:forEach items="${feescatmap}" var="feescatmap">
+                            <tr>
+                                <td class="dataText"><c:out value="${feescatmap.key}" /></td>
+                                <td class="dataText">Rs. <c:out value="${feescatmap.value}" /></td>
+                            </tr>
+                        </c:forEach>
+                        <c:if test="${receiptinfo.fine > 0}">
+                            <tr>
+                                <td class="dataText"><c:out value="Fine" /></td>
+                                <td class="dataText">Rs. <c:out value="${receiptinfo.fine}" /></td>
+                            </tr>
+                        </c:if>
+                        <c:if test="${receiptinfo.misc > 0}">
+                            <tr>
+                                <td class="dataText"><c:out value="Misc" /></td>
+                                <td class="dataText">Rs. <c:out value="${receiptinfo.misc}" /></td>
+                            </tr>
+                        </c:if>
+                    </table>
+                </div>
 
-			<td class="dataTextBoldLeft" style="font-size: 14px;">&nbsp;&nbsp;&nbsp;Date:&nbsp;<c:out
-						value="${receiptdate}" />
-				</td>
-				
-				<td></td>
-			</tr>
+                <!-- Totals & Signatures (Pinned to Bottom) -->
+                <div class="footer-section">
+                    <table width="100%" border="0" style="border-collapse: collapse;">
+                        <tr><td colspan="3"><hr></td></tr>
+                        <tr>
+                            <td class="headerText"></td>
+                            <td class="headerText"></td>
+                            <td class="headerText" style="text-align: right; padding-right: 30px;">
+                                <label style="font-weight: bold;">Total:</label>&nbsp;&nbsp;&nbsp;Rs. <c:out value="${receiptinfo.totalamount}" />
+                            </td>
+                        </tr>
+                        <tr><td colspan="3"><hr></td></tr>
+                        <tr>
+                            <td class="headerText">Total Fees: Rs. ${totalfees}</td>
+                            <td class="headerText">Total fees paid: Rs. ${sumoffees}</td>
+                            <td class="headerText">Total fees Due: Rs. ${dueamount}</td>
+                        </tr>
+                        <tr><td colspan="3"><hr></td></tr>
+                    </table>
 
-			<tr>
-			<td></td>
-			
-			</tr>
-			<tr>
-			<td></td>
-			
-			</tr>
+                    <table width="100%" border="0">
+                        <tr style="font-size: 10px;">
+                            <td align="left" style="padding-left: 20px;">In Words: <label style="text-transform: capitalize;">Rupees <c:out value="${grandTotal}" /><c:out value="${duplicate}" /></label></td>
+                        </tr>
+                        <tr style="font-size: 10px;">
+                            <td align="left" style="padding-left: 20px;">Note: Fees once deposited will not be refunded under any Circumstances</td>
+                        </tr>
+                    </table>
 
-		</table>
-		<TABLE  width="100%" border="1" style="border-collapse:collapse;">
-                <tr>
+                    <table width="100%" border="0" style="margin-top: 6px;">
+                        <tr style="font-size: 10px;">
+                            <td align="left" style="padding-left: 20px;">
+                                Payment Mode:&nbsp;${receiptinfo.paymenttype}<br><br>
+                                Cashier Name: <label style="text-transform: capitalize;">${username}&nbsp;&nbsp;&nbsp;</label>
+                                Date&nbsp;:&nbsp;${receiptdate}
+                            </td>
+                            <td>Received with thanks,<br><br>Cashier/Accountant</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
 
-                    <td colspan="4" ></td>
-
-                </tr>
-            </TABLE>
-
-		<TABLE id="dataTable" width="100%" border="0"
-			style="border-collapse: collapse;">
-
-
-			<tr>
-
-				<td class="headerText">Particulars</td>
-				<td class="headerText">Fees Amount</td>
-				
-
-			</tr>
-			
-			<tr>
-			
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			</tr>
-
-
-			<c:forEach items="${feescatmap}" var="feescatmap">
-				<tr>
-					<td class="dataText"><c:out
-							value="${feescatmap.key}" /></td>
-					<td class="dataText">Rs. <c:out
-							value="${feescatmap.value}" /></td>
-					
-					<%-- Rs. <td class="dataText">Rs. <c:out value="${unitdispensedose.amount}" /></td> --%>
-				</tr>
-			</c:forEach>
-				<c:if test="${receiptinfo.fine > 0}">
-				<tr>
-					<td class="dataText"><c:out
-							value="Fine" /></td>
-					<td class="dataText">Rs. <c:out
-							value="${receiptinfo.fine}" /></td>
-				</tr>
-			</c:if>
-				
-			<c:if test="${receiptinfo.misc > 0}">	
-				<tr>
-					<td class="dataText"><c:out
-							value="Misc" /></td>
-					<td class="dataText">Rs. <c:out
-							value="${receiptinfo.misc}" /></td>
-				</tr>
-			</c:if>
-			</table>
-			
-			
-			<TABLE width="100%" border="0">
-			
-			<tr>
-			
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			</tr>
-			
-			
-			<tr>
-				<td class="headerText" ></td>
-				<td class="headerText"></td>
-				<td class="headerText" style="padding-left: 220px;"><label style="font-weight: bold;">Total:</label>&nbsp;&nbsp;&nbsp;Rs.  <c:out value="${receiptinfo.totalamount}" /></td>
-			</tr>
-			
-			</table>
-			
-		<TABLE width="100%" border="0">
-			<tr>
-			
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			</tr>
-
-			<tr>
-				<td class="headerText">
-					Total Fees: Rs. ${totalfees}
-				</td>
-				<td class="headerText">
-					Total fees paid : Rs.  ${sumoffees}
-				</td>
-				<td class="headerText">
-				 Total fees Due : Rs.  ${dueamount} 
-				</td>
-				
-			</tr>
-			
-			<tr>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			</tr>
-			</table>
-			
-			<TABLE width="100%" border="0">
-		<tr style="font-size: 10px;">
-		<td align="left" style="padding-left: 20px;">In Words:<label style="text-transform: capitalize;"> Rupees <c:out value="${grandTotal}" /><c:out value="${duplicate}" /></label></td>
-		</tr>
-
-		<tr style="font-size: 10px;">
-		<td align="left" style="padding-left: 20px;">Note: Fees once deposited will not be refunded under any Circumstances</td>
-		</tr>
-		</table>
-		
-		<TABLE width="100%" border="0">
-		<tr style="font-size: 10px;">
-		<td align="left" style="padding-left: 20px;">Payment Mode:&nbsp;${receiptinfo.paymenttype}<br><br>Cashier Name:<label style="text-transform: capitalize;">${username}&nbsp;&nbsp;&nbsp;</label>
-		Date&nbsp;:&nbsp;${receiptdate}</td>
-		
-		<td>Received with thanks,<br><br> Cashier/Accountant</td>
-		</tr>
-		</TABLE>
-		</div>
-		<br>
-		<div style="border: 1px solid;border-radius: 15px">
-		<table style="page-break-inside: avoid;border-collapse: collapse;margin-left: auto;margin-right: auto;">
-                        		
-			<tr>
-				<td><img src="/abc/images/abc.jpg" width="72" height="80"/></td>
-				<td>
-				<label class="dataTextBoldCenter" style="text-transform: uppercase;">${branchname}</label><br>
-				<label class="addressLine">${branchaddress}</label><br>
-				<label class="addressLine">Contact: ${branchcontact}</label>
-				</td>
-			</tr>
-		</table>
-		
-
-<TABLE  width="100%" border="1" style="border-collapse:collapse;">
-                <tr>
-                    <td colspan="4" ></td>
-                </tr>
-            </TABLE>
-
-		<table style="padding-left: 5px;">
-		
-			<tr>
-			<td></td>
-			
-			</tr>
-			<tr >
-			
-				<td class="dataTextBoldLeft" style="width: 50%;font-size: 14px;">Student
-					Name:&nbsp;<label style="text-transform: capitalize;font-size: 14px;"><c:out value="${student.name}" /></label>
-				</td>
-			
-				<td class="dataTextBoldLeft" style="font-size: 14px;">UID:&nbsp;<c:out value="${student.studentexternalid}" />
-				</td>
-				
-
-				
-
-				<td class="dataTextBoldLeft" style="font-size: 14px;">&nbsp;&nbsp;&nbsp;Receipt No:&nbsp;<c:out
-						value="${receiptinfo.branchreceiptnumber}" /> 
-				</td>
-				
-				<td class="dataTextBoldLeft" style="font-size: 14px;">&nbsp;Year:&nbsp;<c:out value="${receiptinfo.academicyear}" />
-				</td>
-
-			</tr>
-			<tr>
-			<td></td>
-			</tr>
-			<tr style="font-size: 20px;">
-			<td class="dataTextBoldLeft" style="width: 50%;font-size: 14px;" >Fathers
-					Name:&nbsp;<label style="text-transform: capitalize;"><c:out value="${parents.fathersname}" /></label>
-				</td>
-			
-				<td class="dataTextBoldLeft" style="font-size: 14px;">
-					Class:&nbsp;<c:out value="${receiptinfo.classsec}" />
-				</td>
-
-			<td class="dataTextBoldLeft" style="font-size: 14px;">&nbsp;&nbsp;&nbsp;Date:&nbsp;<c:out
-						value="${receiptdate}" />
-				</td>
-				
-				<td></td>
-			</tr>
-
-			<tr>
-			<td></td>
-			
-			</tr>
-			<tr>
-			<td></td>
-			
-			</tr>
-
-		</table>
-		<TABLE  width="100%" border="1" style="border-collapse:collapse;">
-                <tr>
-
-                    <td colspan="4" ></td>
-
-                </tr>
-            </TABLE>
-
-		<TABLE id="dataTable" width="100%" border="0"
-			style="border-collapse: collapse;">
-
-
-			<tr>
-
-				<td class="headerText">Particulars</td>
-				<td class="headerText">Fees Amount</td>
-				
-
-			</tr>
-			
-			<tr>
-			
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			</tr>
-
-
-			<c:forEach items="${feescatmap}" var="feescatmap">
-				<tr>
-					<td class="dataText"><c:out
-							value="${feescatmap.key}" /></td>
-					<td class="dataText">Rs. <c:out
-							value="${feescatmap.value}" /></td>
-					
-					<%-- Rs. <td class="dataText">Rs. <c:out value="${unitdispensedose.amount}" /></td> --%>
-				</tr>
-			</c:forEach>
-			
-			<c:if test="${receiptinfo.fine > 0}">
-				<tr>
-					<td class="dataText"><c:out
-							value="Fine" /></td>
-					<td class="dataText">Rs. <c:out
-							value="${receiptinfo.fine}" /></td>
-				</tr>
-			</c:if>
-				
-			<c:if test="${receiptinfo.misc > 0}">	
-				<tr>
-					<td class="dataText"><c:out
-							value="Misc" /></td>
-					<td class="dataText">Rs. <c:out
-							value="${receiptinfo.misc}" /></td>
-				</tr>
-			</c:if>
-			</table>
-			
-			
-			<TABLE width="100%" border="0">
-			
-			<tr>
-			
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			</tr>
-			
-			
-			<tr>
-				<td class="headerText" ></td>
-				<td class="headerText"></td>
-				<td class="headerText" style="padding-left: 220px;"><label style="font-weight: bold;">Total:</label>&nbsp;&nbsp;&nbsp;Rs.  <c:out value="${receiptinfo.totalamount}" /></td>
-			</tr>
-			
-			</table>
-			
-		<TABLE width="100%" border="0">
-			 <tr>
-			
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			</tr>
-
-			<tr>
-				<td class="headerText">
-					Total Fees: Rs. ${totalfees}
-				</td>
-				<td class="headerText">
-					Total fees paid : Rs.  ${sumoffees}
-				</td>
-				<td class="headerText">
-				 Total fees Due : Rs.  ${dueamount} 
-				</td>
-				
-			</tr> 
-			
-			<tr>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			<td><hr width="100%"></td>
-			</tr>
-			</table>
-			
-			<TABLE width="100%" border="0">
-		<tr style="font-size: 10px;">
-		<td align="left" style="padding-left: 20px;">In Words:<label style="text-transform: capitalize;"> Rupees <c:out value="${grandTotal}" /><c:out value="${duplicate}" /></label></td>
-		</tr>
-
-		<tr style="font-size: 10px;">
-		<td align="left" style="padding-left: 20px;">Note: Fees once deposited will not be refunded under any Circumstances</td>
-		</tr>
-		</table>
-		
-		<TABLE width="100%" border="0">
-		<tr style="font-size: 10px;">
-		<td align="left" style="padding-left: 20px;">Payment Mode:&nbsp;${receiptinfo.paymenttype}<br><br>Cashier Name:<label style="text-transform: capitalize;">${username}&nbsp;&nbsp;&nbsp;</label>
-		Date&nbsp;:&nbsp;${receiptdate}</td>
-		
-		<td>Received with thanks,<br><br> Cashier/Accountant</td>
-		</tr>
-		</TABLE>
-		</div>
-	</form>
-	
-	</div>
+    </div>
+</form>
 </body>
 </html>

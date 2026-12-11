@@ -323,7 +323,7 @@ public class FeesService {
 	 * } new feesCategoryDAO().waiveOffFees(sfsId,feesCatId,studentId);
 	 * 
 	 * return
-	 * "/abc/StudentProcess/ViewFeesStructure&id="+studentId; }
+	 * "/nationaleducationsociety/StudentProcess/ViewFeesStructure&id="+studentId; }
 	 * 
 	 * return "error.jsp";
 	 * 
@@ -983,7 +983,7 @@ response.getWriter().println(buffer.toString());
 			    return result;
 		}
 
-		public FeescategoryResponseDto getFeeCategoryHeadWise(String classname,String yearofAdmissionStr, String studentType,String currentAcademicYearStr,String branchid) throws IOException {
+		public FeescategoryResponseDto getFeeCategoryHeadWise(String classname,String yearofAdmissionStr, String currentAcademicYearStr, String studentType,String branchid) throws IOException {
 
 			FeescategoryResponseDto feescategoryResponseDto = new FeescategoryResponseDto();
 	        if(branchid!=null){
