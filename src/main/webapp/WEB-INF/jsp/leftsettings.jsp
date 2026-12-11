@@ -499,6 +499,7 @@ for(Cookie cookie : cookies){
                 <a class="menu-link" target="mainFrame" href="/nationaleducationsociety/StampFeesProcess/showFeesDetailsAllStudents">Stamp Fee All</a>
                 <a class="menu-link" target="mainFrame" href="/nationaleducationsociety/StampFeesProcess/showSingleFeesDetails">Stamp Single Fee</a>
                 <a class="menu-link" target="mainFrame" href="/nationaleducationsociety/FeesProcess/bulkConcession">Bulk Concession</a>
+                <a class="menu-link" target="mainFrame" href="/nationaleducationsociety/FeesProcess/feesCategoryClone">Clone Fees Category</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-bus"></i>Bus Fee</a></h5>

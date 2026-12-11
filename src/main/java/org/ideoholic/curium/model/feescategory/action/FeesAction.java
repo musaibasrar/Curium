@@ -335,4 +335,23 @@ public class FeesAction {
 			feesCollectionActionAdapter.getConsolidatedFeesReportDue();
 		}
 	}
+
+	@GetMapping("/feesCategoryClone")
+	public String feesCategoryClone() {
+		standardActionAdapter.viewClasses();
+		return "feescategoryclone";
+	}
+
+	@PostMapping("/searchFeesCategoryClone")
+	public String searchFeesCategoryClone() {
+		standardActionAdapter.viewClasses();
+		feesActionAdapter.filterFeesCategoryByClass();
+		return "feescategoryclone";
+	}
+
+	@PostMapping("/cloneFeesCategory")
+	public String cloneFeesCategory() {
+		feesActionAdapter.cloneFeesCategory();
+		return searchFeesCategoryClone();
+	}
 }
