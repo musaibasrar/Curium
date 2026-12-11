@@ -193,6 +193,24 @@ public class AttendanceService {
 				.build();
 	}
 
+	public ResultResponse deleteWeekOffs(HolidayIdsDto weekOffIdsDto) {
+		String[] ids = weekOffIdsDto.getIds();
+		if(ids!=null){
+		List<Integer> weekOffIds = new ArrayList<Integer>();
+		for (String id : ids) {
+			weekOffIds.add(Integer.valueOf(id));
+		}
+		return ResultResponse
+				.builder()
+				.success(new AttendanceDAO().deleteWeekOffs(weekOffIds))
+				.build() ;
+		}
+		return ResultResponse
+				.builder()
+				.success(false)
+				.build();
+	}
+
 	public ResultResponse viewAllWeekOffs(String branchId, String currentAcademicYear) {
 		ResultResponse result = ResultResponse.builder().build();
 		if(currentAcademicYear!=null){

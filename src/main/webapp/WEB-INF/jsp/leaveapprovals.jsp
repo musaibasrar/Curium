@@ -6,6 +6,7 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
     "http://www.w3.org/TR/html4/loose.dtd">
 
@@ -90,6 +91,16 @@
 }
 
 .alignRight {
+	font-family: Tahoma;
+	font-size: 11px;
+	font-style: normal;
+	text-transform: capitalize;
+	color: #325F6D;
+	text-align: right;
+	vertical-align: middle;
+	font-weight: bold;
+}
+.alignLeft {
 	font-family: Tahoma;
 	font-size: 11px;
 	font-style: normal;
@@ -333,7 +344,11 @@
 		}
 		;
 		// set effect from select menu value
-		$("#add").button().click(function() {
+		$("#add").button({
+			icons : {
+				primary : "ui-icon-arrowthick-1-s"
+			}
+		}).click(function() {
 			runEffect();
 			return false;
 		});
@@ -428,6 +443,46 @@
 	        form1.submit();
 		}
      }
+
+	$(function() {
+		$("#datepickerfromdate").datepicker({
+			changeYear : true,
+			changeMonth : true,
+			dateFormat: 'dd/mm/yy',
+			yearRange: "-50:+1"
+		});
+		$("#datepickertodate").datepicker({
+			changeYear : true,
+			changeMonth : true,
+			dateFormat: 'dd/mm/yy',
+			yearRange: "-50:+1"
+		});
+		$("#search").button().click(function() {
+			searchLeaveApplications();
+			return false;
+		});
+	});
+
+	function searchLeaveApplications(){
+		var fromDate = document.getElementById("datepickerfromdate").value;
+		var toDate = document.getElementById("datepickertodate").value;
+		if(fromDate != '' && toDate != ''){
+			try {
+				var startDate = $.datepicker.parseDate('dd/mm/yy', fromDate);
+				var endDate = $.datepicker.parseDate('dd/mm/yy', toDate);
+				if(endDate < startDate){
+					alert("End Date should not be earlier than Start Date");
+					return;
+				}
+			} catch (e) {
+				alert("Please enter the date in dd/mm/yyyy format");
+				return;
+			}
+		}
+		var form1=document.getElementById("form1");
+		form1.action="/nationaleducationsociety/HrProcess/leaveApprovals";
+		form1.submit();
+	}
 </script>
 
 </head>
@@ -450,6 +505,79 @@ for(Cookie cookie : cookies){
 <body>
 	<form id="form1"
 		 method="POST">
+
+		<div style="height: 28px">
+			<button id="add">Parameters</button>
+			<br />
+		</div>
+
+		<div id="effect" class="ui-widget-content ui-corner-all">
+			<div id="tabs">
+				<ul>
+					<li><a href="#tabs-1">Search Criteria</a></li>
+				</ul>
+				<div id="tabs-1">
+					<table width="100%" border="0" align="center" cellpadding="0"
+						cellspacing="0" id="table1" style="display: block">
+						<tr>
+							<td><br /></td>
+						</tr>
+						<tr>
+							<td class="alignLeft">Academic Year&nbsp;</td>
+							<td ><label> <select name="academicyear"
+									id="academicyear" style="width: 150px">
+										<option value="">All</option>
+										<c:forEach var="year" items="${previousAcademicYears}">
+											<option value="${year}" <c:if test="${year eq selectedacademicyear}">selected</c:if>>${year}</option>
+										</c:forEach>
+								</select>
+							</label></td>
+						</tr>
+
+						<tr>
+							<td><br /></td>
+						</tr>
+
+						<tr>
+							<td><br /></td>
+						</tr>
+						<tr>
+							<td class="alignLeft">Start Date&nbsp;</td>
+							<td ><label> <input name="fromdate" autocomplete="off"
+									type="text" value="<c:out value="${leavefromdate}"/>"
+									class="textField" id="datepickerfromdate" size="36">
+							</label></td>
+
+							<td class="alignLeft">&nbsp;&nbsp;&nbsp;End Date&nbsp;</td>
+							<td ><label> <input name="todate" autocomplete="off"
+									type="text" value="<c:out value="${leavetodate}"/>"
+									class="textField" id="datepickertodate" size="36">
+							</label></td>
+						</tr>
+
+						<c:if test="${not empty leavemessage}">
+							<tr>
+								<td><br /></td>
+							</tr>
+							<tr>
+								<td colspan="4" class="alignRight" style="color: red; text-align: center;"><c:out value="${leavemessage}" /></td>
+							</tr>
+						</c:if>
+
+						<tr>
+							<td><br /></td>
+						</tr>
+					</table>
+					<table id="table2" width="100%" border="0" align="center">
+						<tr>
+							<td style="padding-left:20%">
+								<button id="search">Search</button>
+							</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
 		
 		<div style="overflow: scroll; height: 600px">
 			<table width="100%">
@@ -464,6 +592,9 @@ for(Cookie cookie : cookies){
 					<tr>
 						<th class="headerText"><input type="checkbox" id="chckHead" /></th>
 						<th title="click to sort" class="headerText">Staff Name<img
+							alt=" " style="position: relative; top: 4px;"
+							src="/nationaleducationsociety/css/dataTable/images/sort_both.png" /></th>
+							<th title="click to sort" class="headerText">Date Of Apply<img
 							alt=" " style="position: relative; top: 4px;"
 							src="/nationaleducationsociety/css/dataTable/images/sort_both.png" /></th>
 							<th title="click to sort" class="headerText">From Date<img
@@ -493,6 +624,7 @@ for(Cookie cookie : cookies){
 								name="idleaveapplication"
 								value="<c:out value="${leaveapplicationlist.idleaveapplication}"/>" /></td>
 								<td class="dataText"><c:out value="${leaveapplicationlist.teacher.teachername}" /></td>
+							<td class="dataText"><fmt:formatDate value="${leaveapplicationlist.dateofapply}" pattern="yyyy-MM-dd" /></td>
 							<td class="dataText"><c:out value="${leaveapplicationlist.fromdate}" /></td>
 							<td class="dataText"><c:out value="${leaveapplicationlist.todate}" /></td>
 							<td class="dataText"><c:out value="${leaveapplicationlist.totalleaves}" /></td>

@@ -14,8 +14,8 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>Consolidated Fees Due Report</title>
-<link rel="stylesheet" href="/vision/css/datePicker/jquery-ui-1.8.18.custom.css">
-<link rel="stylesheet" href="/vision/css/datePicker/demos.css">
+<link rel="stylesheet" href="/nationaleducationsociety/css/datePicker/jquery-ui-1.8.18.custom.css">
+<link rel="stylesheet" href="/nationaleducationsociety/css/datePicker/demos.css">
 <style type="text/css">
 <!--
 .divCSS {
@@ -276,42 +276,42 @@
 	
 }
 </style>
-<link rel="stylesheet" href="/vision/css/validation/jquery.ketchup.css">
-<script type="text/javascript" src="/vision/js/datePicker/jquery-1.7.1.js"></script>
+<link rel="stylesheet" href="/nationaleducationsociety/css/validation/jquery.ketchup.css">
+<script type="text/javascript" src="/nationaleducationsociety/js/datePicker/jquery-1.7.1.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery-ui-1.8.17.custom.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery-ui-1.8.17.custom.js"></script>
 <script type="text/javascript" language="javascript"
-	src="/vision/js/dataTable/jquery.dataTables.js"></script>
-<script type="text/javascript" src="/vision/js/datePicker/ui/jquery.ui.core.js"></script>
+	src="/nationaleducationsociety/js/dataTable/jquery.dataTables.js"></script>
+<script type="text/javascript" src="/nationaleducationsociety/js/datePicker/ui/jquery.ui.core.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.ui.widget.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.ui.widget.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.ui.datepicker.js"></script>
-<script type="text/javascript" src="/vision/js/datePicker/ui/jquery.ui.tabs.js"></script>
-<script type="text/javascript" src="/vision/js/datePicker/ui/sliderAccess.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.ui.datepicker.js"></script>
+<script type="text/javascript" src="/nationaleducationsociety/js/datePicker/ui/jquery.ui.tabs.js"></script>
+<script type="text/javascript" src="/nationaleducationsociety/js/datePicker/ui/sliderAccess.js"></script>
 
 <script type="text/javascript"
-	src="/vision/js/validation/jquery.ketchup.all.min.js"></script>
+	src="/nationaleducationsociety/js/validation/jquery.ketchup.all.min.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.ui.button.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.ui.button.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.ui.accordion.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.ui.accordion.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.effects.core.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.effects.core.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.ui.accordion.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.ui.accordion.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.effects.slide.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.effects.slide.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.effects.bounce.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.effects.bounce.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.effects.clip.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.effects.clip.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.effects.transfer.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.effects.transfer.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/jquery.effects.blind.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/jquery.effects.blind.js"></script>
 <script type="text/javascript"
-	src="/vision/js/datePicker/ui/ScrollableGridPlugin.js"></script>
+	src="/nationaleducationsociety/js/datePicker/ui/ScrollableGridPlugin.js"></script>
 
 <script type="text/javascript" charset="utf-8">
 	$(document).ready(function() {
@@ -338,7 +338,7 @@
 	
 </script>
 
-<script type="text/javascript" src="/vision/js/datetimepicker_css.js"></script>
+<script type="text/javascript" src="/nationaleducationsociety/js/datetimepicker_css.js"></script>
 <script type="text/javascript">
 
 	function searchForStudents() {
@@ -346,7 +346,7 @@
 			return;
 		}
 		var form1 = document.getElementById("form1");
-		form1.action = "/vision/FeesProcess/searchConsolidatedFeesReportDue";
+		form1.action = "/nationaleducationsociety/FeesProcess/searchConsolidatedFeesReportDue";
 		form1.method = "POST";
 		form1.submit();
 
@@ -354,7 +354,7 @@
 	
 	function sendSMS() {
 		var form1 = document.getElementById("form1");
-		form1.action = "/vision/SMSProcess/sendSMSFeesDueReminder";
+		form1.action = "/nationaleducationsociety/SMSProcess/sendSMSFeesDueReminder";
 		form1.method = "POST";
 		form1.submit();
 
@@ -362,14 +362,14 @@
 	
 	function printRecords() {
 		var form1 = document.getElementById("form1");
-		form1.action = "/vision/FeesProcess/printConsolidatedFeesReportDue";
+		form1.action = "/nationaleducationsociety/FeesProcess/printConsolidatedFeesReportDue";
 		form1.method = "POST";
 		form1.submit();
 }
 	
 	function printRecordsDueSlip() {
 		var form1 = document.getElementById("form1");
-		form1.action = "/vision/FeesProcess/printConsolidatedFeesReportDueSlip";
+		form1.action = "/nationaleducationsociety/FeesProcess/printConsolidatedFeesReportDueSlip";
 		form1.method = "POST";
 		form1.submit();
 }
@@ -624,7 +624,7 @@ function getFeesCategory() {
 
 	// Passing the year as data lets jQuery URL-encode it ("Current & Next Year" contains '&')
 	$.ajax({
-		url: '/vision/StampFeesProcess/showFeesDetailsYearly',
+		url: '/nationaleducationsociety/StampFeesProcess/showFeesDetailsYearly',
 		type: 'GET',
 		data: { year: $('#academicyear').val() },
 		dataType: 'html',
@@ -721,7 +721,7 @@ $(function() {
 //allow access only if session exists
 String user = null;
 if(session.getAttribute("userAuth") == null){
-	response.sendRedirect("/vision/UserProcess/sessionTimeOut");
+	response.sendRedirect("/nationaleducationsociety/UserProcess/sessionTimeOut");
 }else user = (String) session.getAttribute("userAuth");
 String userName = null;
 String sessionID = null;
@@ -734,7 +734,7 @@ for(Cookie cookie : cookies){
 }
 %>
 <body>
-	<form id="form1" action="/vision/FeesCollection/exportDataForStudentsFeesReport" method="POST">
+	<form id="form1" action="/nationaleducationsociety/FeesCollection/exportDataForStudentsFeesReport" method="POST">
 	<%
 			java.text.DateFormat df = new java.text.SimpleDateFormat("dd/MM/yyyy");
 		%>

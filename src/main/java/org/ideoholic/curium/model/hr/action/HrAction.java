@@ -155,7 +155,7 @@ public class HrAction {
 		return error;
 	}
 
-	@GetMapping("/leaveApprovals")
+	@RequestMapping(value="/leaveApprovals", method= { RequestMethod.GET, RequestMethod.POST })
 	public String leaveApprovals() {
 		if(hrActionAdapter.leaveApprovals()){
 			return "leaveapprovals";
@@ -168,13 +168,14 @@ public class HrAction {
 		if(hrActionAdapter.applyLeave()){
 			return "leaveapplicationsuccess";
 		}
-		return error;
+		return leaveApplication();
 	}
 
 	@GetMapping("/leaveApplication")
 	public String leaveApplication() {
 		
 		hrActionAdapter.leaveType();
+		hrActionAdapter.teacherLeaveDetails();
 		return "leaveapplication";
 		
 	}
@@ -310,6 +311,14 @@ public class HrAction {
 		return error;
 	}
 	
+	@PostMapping("/deleteAssignedLeaves")
+	public String deleteAssignedLeaves() {
+		if(hrActionAdapter.deleteAssignedLeaves()){
+			return leaveDetailsPerYear();
+		}
+		return error;
+	}
+	
 	@GetMapping("/viewLeavesDetails")
 	public String viewLeavesDetails() {
 		
@@ -327,7 +336,7 @@ public class HrAction {
 		return error;
 	}
 
-	@GetMapping("/searchEmployees")
+	@PostMapping("/searchEmployees")
 	public String searchEmployees() {
 		employeeActionAdapter.searchEmployee();
 		employeeActionAdapter.viewAllRelations();
