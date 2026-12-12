@@ -612,6 +612,7 @@ for(Cookie cookie : cookies){
 								<fmt:formatNumber type="currency"  value="${openingbalance}" />
 							</label>
 							</td>
+							<td class="dataText"></td>
 					</tr>
 					
 					<c:forEach items="${ledgertransactions}" var="ledgertransactions" varStatus="status">
@@ -690,6 +691,7 @@ for(Cookie cookie : cookies){
 								<fmt:formatNumber type="currency"  value="${closingbalance}" />
 							</label>
 							</td>
+							<td class="dataText"></td>
 					</tr>
 				</tbody>
 				<tfoot>

@@ -64,7 +64,7 @@
 <column name="academicyear"/>
 </property>
 <property name="dateofbirth" type="date">
-<column name="dateofbirth" length="10"/>
+<column name="placeOfBirth" length="100"/>
 </property>
 <property name="address" type="java.lang.String">
 <column name="address"/>

@@ -285,7 +285,7 @@
 						</tr>
 						<tr>
 							<td class="alignLeft">Date of Birth</td>
-							<td><input name="dateofbirth" type="text" class="myclass" id="datepicker" size="20" autocomplete="false" onchange="CalculateAge(this)" data-validate="validate(required)" value="${admissionEnquiry.dateofbirth}"></td>
+							<td><input name="dateofbirth" type="text" class="myclass" id="datepicker" size="20" autocomplete="false" onchange="CalculateAge(this)" data-validate="validate(required)" value="<fmt:formatDate value='${admissionEnquiry.dateofbirth}' pattern='dd/MM/yyyy'/>"></td>
 							<td class="alignLeft" style="padding-left: 20px;">Caste</td>
 							<td><input type="text" name="caste" value="${admissionEnquiry.caste}" class="myclass"/></td>
 						</tr>

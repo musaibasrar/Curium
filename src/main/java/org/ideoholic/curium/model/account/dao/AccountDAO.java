@@ -1,9 +1,12 @@
 package org.ideoholic.curium.model.account.dao;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import javax.transaction.Transactional;
 
@@ -349,8 +352,8 @@ public class AccountDAO {
 
 		List<VoucherEntrytransactions> voucherEntrytransactions = new ArrayList<VoucherEntrytransactions>();
 		try{
-			Date fromdate = DateUtil.datePars(fromDate);
-			Date todate = DateUtil.datePars(toDate);
+			Date fromdate = DateUtil.parseToYyyyMmDd(fromDate);
+			Date todate = DateUtil.parseToYyyyMmDd(toDate);
 			//voucherEntrytransactions = session.createQuery("from VoucherEntrytransactions where transactiondate BETWEEN '"+fromDate+"' and '"+toDate+"' and (draccountid='"+accNo+"' or craccountid='"+accNo+"') and cancelvoucher!='yes' and branchid = "+branchId+" order by transactionsid ASC").list();
 			voucherEntrytransactions = voucherEntryTransactionsRepo.findTransactionsBetweenDates(fromdate, todate, accNo, branchId);
 		} catch (Exception hibernateException) { 
@@ -585,8 +588,8 @@ public class AccountDAO {
 
 		try {
 			// session.createQuery("from VoucherEntrytransactions where transactiondate BETWEEN '"+fromDate+"' and '"+toDate+"' and cancelvoucher!='yes' and branchid = "+branchId+" order by transactionsid ASC").list();
-			Date fromdate = DateUtil.datePars(fromDate);
-			Date todate = DateUtil.datePars(toDate);
+			Date fromdate = DateUtil.parseToYyyyMmDd(fromDate);
+			Date todate = DateUtil.parseToYyyyMmDd(toDate);
 			voucherEntrytransactions = voucherEntryTransactionsRepo.findByAllVoucherEntryTransactionsBetweenDates(fromdate,todate,branchId);
 		} catch (Exception hibernateException) {
 			log.error(hibernateException.getMessage(), hibernateException);

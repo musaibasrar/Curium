@@ -321,7 +321,7 @@
 						</tr>
 						<tr>
 							<td class="alignLeft">Date of Birth</td>
-							<td>${admissionEnquiry.dateofbirth}</td>
+							<td><fmt:formatDate value="${admissionEnquiry.dateofbirth}" pattern="dd/MM/yyyy"/></td>
 							<td class="alignLeft" style="padding-left: 20px;">Caste</td>
 							<td>${admissionEnquiry.caste}</td>
 						</tr>
@@ -429,9 +429,9 @@
 						</tr>
 						<tr>
 							<td class="alignLeft">Contact No</td>
-							<td>${mobileno}</td>
+							<td>${admissionEnquiry.mobileno}</td>
 							<td class="alignLeft" style="padding-left: 20px;">Parent Sig</td>
-							<td>${placeOfBirth}</td>
+							<td></td>
 						</tr>
 						<tr>
 							<td><br /></td>

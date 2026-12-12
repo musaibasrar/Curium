@@ -231,11 +231,11 @@ public class StampFeesDAO {
 					if (existing != null) {
 						existing.setFeesamount(studentfeesstructure.getFeesamount());
 						studentOtherFeesStructureRepo.save(existing);
-					}
-				} else {
-					// session.save(studentfeesstructure);
-                    studentOtherFeesStructureRepo.save(studentfeesstructure);
-                }
+					} else {
+						// session.save(studentfeesstructure);
+	                    studentOtherFeesStructureRepo.save(studentfeesstructure);
+	                }
+				}
             }
         } catch (Exception ex) {
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();

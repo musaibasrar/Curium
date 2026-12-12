@@ -561,6 +561,34 @@ private String formatDayInWords(int day) {
         }
     }
 
+/**
+ * Strictly parses a date string into a yyyy-MM-dd Date.
+ * Callers pass yyyy-MM-dd, yyyy/MM/dd (DataUtil.dateFromatConversionSlash), dd/MM/yyyy or dd-MM-yyyy.
+ * Non-lenient parsing avoids wrong dates (e.g. "2025/06/12" being read as dd/MM/yyyy).
+ */
+public static Date parseToYyyyMmDd(String stringDate) {
+	if (stringDate == null || stringDate.trim().isEmpty()) {
+		return null;
+	}
+	String value = stringDate.trim();
+	String[] patterns = value.matches("\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}")
+			? new String[] { "yyyy-MM-dd", "yyyy/MM/dd" }
+			: new String[] { "dd/MM/yyyy", "dd-MM-yyyy" };
+	for (String pattern : patterns) {
+		try {
+			SimpleDateFormat formatter = new SimpleDateFormat(pattern, Locale.ENGLISH);
+			formatter.setLenient(false);
+			Date parsed = formatter.parse(value);
+			SimpleDateFormat yyyyMmDd = new SimpleDateFormat("yyyy-MM-dd");
+			return yyyyMmDd.parse(yyyyMmDd.format(parsed));
+		} catch (ParseException e) {
+			// try the next pattern
+		}
+	}
+	System.out.println("Unable to parse date: {}" + stringDate);
+	return null;
+}
+
 
 
 }
