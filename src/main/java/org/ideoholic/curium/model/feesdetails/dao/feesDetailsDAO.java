@@ -311,14 +311,18 @@ public class feesDetailsDAO {
                     		}
 					}
                     
-                    if(updateReceiptDrAccount!=null && updateReceiptCrAccount!=null && cancelReceiptVoucher != null && updateJournalDrAccount!=null && updateJournalCrAccount!=null && cancelJournalVoucher!=null) {
+                    // Receipt voucher reversal (independent of the journal voucher)
+                    if(updateReceiptDrAccount!=null && updateReceiptCrAccount!=null && cancelReceiptVoucher != null) {
 	                    Query updateReceiptDr = session.createQuery(updateReceiptDrAccount);
 	        			updateReceiptDr.executeUpdate();
 	        			Query updateReceiptCr = session.createQuery(updateReceiptCrAccount);
 	        			updateReceiptCr.executeUpdate();
 	        			Query cancelReceiptVoucherQuery = session.createQuery(cancelReceiptVoucher);
 	        			cancelReceiptVoucherQuery.executeUpdate();
-	        			
+                    }
+
+                    // Journal voucher reversal - only when a journal voucher exists (not empty / zero)
+                    if(updateJournalDrAccount!=null && updateJournalCrAccount!=null && cancelJournalVoucher!=null) {
 	        			Query updateJournalDr = session.createQuery(updateJournalDrAccount);
 	        			updateJournalDr.executeUpdate();
 	        			Query updateJournalCr = session.createQuery(updateJournalCrAccount);
