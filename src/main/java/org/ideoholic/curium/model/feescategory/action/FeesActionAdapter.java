@@ -327,5 +327,31 @@ public class FeesActionAdapter {
 				request.getParameter("academicyear"));
 		request.setAttribute("clonemessage", resultResponse.getMessage());
 	}
+
+	public void filterOtherFeesCategoryByClass() {
+		String[] classNames = request.getParameterValues("classsearch");
+		String academicYear = request.getParameter("academicyear");
+		OtherFeesCategoryResponseDto otherFeesCategoryResponseDto = feesService.filterOtherFeesCategoryByClass(
+				httpSession.getAttribute(BRANCHID).toString(),
+				httpSession.getAttribute(CURRENTACADEMICYEAR).toString(), classNames, academicYear);
+		httpSession.setAttribute("otherfeescategory", otherFeesCategoryResponseDto.getOtherFeesCategory());
+		request.setAttribute("selectedClassList", classNames);
+		request.setAttribute("selectedacademicyear", academicYear);
+	}
+
+	public void cloneOtherFeesCategory() {
+		String[] selectedIds = request.getParameterValues("cloneidfeescategory");
+		Map<String, String> amounts = new HashMap<>();
+		if (selectedIds != null) {
+			for (String id : selectedIds) {
+				amounts.put(id, request.getParameter("cloneamount_" + id));
+			}
+		}
+		ResultResponse resultResponse = feesService.cloneOtherFeesCategory(selectedIds, amounts,
+				request.getParameter("clonetoyear"), httpSession.getAttribute(BRANCHID).toString(),
+				httpSession.getAttribute(CURRENTACADEMICYEAR).toString(), httpSession.getAttribute(USERID).toString(),
+				request.getParameter("academicyear"));
+		request.setAttribute("clonemessage", resultResponse.getMessage());
+	}
 	
 }
