@@ -93,7 +93,7 @@ for(Cookie cookie : cookies){
 	</div> -->
 	
 	<div class="row" style="padding-left: 150px;">
-						<h2><img border="0" style="vertical-align: text-bottom;height: 80px;width: 90px;" alt="ideoholic" src="/littleflower/images/littleflower.png"></h2>
+						<h2><img border="0" style="vertical-align: text-bottom;height: 80px;width: 80px;" alt="ideoholic" src="/littleflower/images/littleflower.png"></h2>
 	</div>
 	
 	<div class="row" style="padding-left: 35px;">
@@ -241,13 +241,14 @@ for(Cookie cookie : cookies){
         	
         	<div class="col" style="padding-bottom: 40px;">
         			<div id="rcorners1" style="background-color:#be2900">
+        			
         			<table>
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size: 34px;"
 								href="/littleflower/changePassword?id=${username}&urlbranchid=${branchid}">  <img
 									src="/littleflower/images/changepasswordlogo.png" width="50" height="50"
-									alt="Student Profile" style="vertical-align: bottom;" />Change Pwd
+									alt="Change Password" style="vertical-align: bottom;" />Change Pwd
 							</a>
         					</td>
         				</tr>
