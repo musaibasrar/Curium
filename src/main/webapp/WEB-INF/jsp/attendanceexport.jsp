@@ -454,7 +454,6 @@ for(Cookie cookie : cookies){
 %>
 <body>
 <jsp:useBean id="now" class="java.util.Date" scope="page" />
-	
 	<%
 		Calendar currentCalendar = Calendar.getInstance();
 		int currentMonth = currentCalendar.get(Calendar.MONTH) + 1;
