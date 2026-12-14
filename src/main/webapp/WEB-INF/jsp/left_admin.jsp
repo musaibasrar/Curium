@@ -13,20 +13,20 @@ Author     : Musaib
     <head>
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         <title>Left</title>
-        <script language="JavaScript" src="/littleflower/js/motionpack.js"></script>
-        <link rel="stylesheet" href="/littleflower/css/datePicker/jquery-ui-1.8.18.custom.css">
-        <link rel="stylesheet" href="/littleflower/css/datePicker/demos.css">
+        <script language="JavaScript" src="/vision/js/motionpack.js"></script>
+        <link rel="stylesheet" href="/vision/css/datePicker/jquery-ui-1.8.18.custom.css">
+        <link rel="stylesheet" href="/vision/css/datePicker/demos.css">
 		
-        <script type="text/javascript" src="/littleflower/js/datePicker/jquery-1.7.1.js"></script>
-        <script type="text/javascript" src="/littleflower/js/datePicker/ui/jquery.ui.core.js"></script>
-        <script src="/littleflower/js/datePicker/ui/jquery.ui.widget.js"></script>
-        <script src="/littleflower/js/datePicker/ui/jquery.ui.datepicker.js"></script>
-        <script src="/littleflower/js/datePicker/ui/jquery.ui.accordion.js"></script>
-        <script src="/littleflower/js/datePicker/ui/sliderAccess.js"></script>
-        <script src="/littleflower/js/datePicker/ui/jquery-ui-timepicker-addon.js"></script>
-        <link href="/littleflower/css/notification/jquery.jnotify.css" rel="stylesheet" type="text/css" />
-        <script src="/littleflower/js/notification/jquery.jnotify.js" type="text/javascript"></script>
-		<link rel="stylesheet" href="/littleflower/css/font-awesome.css">
+        <script type="text/javascript" src="/vision/js/datePicker/jquery-1.7.1.js"></script>
+        <script type="text/javascript" src="/vision/js/datePicker/ui/jquery.ui.core.js"></script>
+        <script src="/vision/js/datePicker/ui/jquery.ui.widget.js"></script>
+        <script src="/vision/js/datePicker/ui/jquery.ui.datepicker.js"></script>
+        <script src="/vision/js/datePicker/ui/jquery.ui.accordion.js"></script>
+        <script src="/vision/js/datePicker/ui/sliderAccess.js"></script>
+        <script src="/vision/js/datePicker/ui/jquery-ui-timepicker-addon.js"></script>
+        <link href="/vision/css/notification/jquery.jnotify.css" rel="stylesheet" type="text/css" />
+        <script src="/vision/js/notification/jquery.jnotify.js" type="text/javascript"></script>
+		<link rel="stylesheet" href="/vision/css/font-awesome.min.css">
         
         <script type="text/javascript">
             var get;
@@ -408,7 +408,7 @@ Author     : Musaib
     //allow access only if session exists
     String user = null;
     if(session.getAttribute("userAuth") == null){
-        response.sendRedirect("/littleflower/UserProcess/sessionTimeOut");
+        response.sendRedirect("/vision/UserProcess/sessionTimeOut");
     }else user = (String) session.getAttribute("userAuth");
     
     String userName = null;
@@ -424,226 +424,218 @@ Author     : Musaib
     
     <body onload="StartClock()" onunload="KillClock()">
         
-        <div class="headerTD"><label>A.Y:&nbsp;<c:out default="" value="${currentAcademicYear}"/></label>
-        <br><c:choose>
-					    <c:when test="${branchid == 2}">
-						Little Flower Public School
-					    </c:when>
-					    <c:when test="${branchid == 3}">
-						Little Flower Pre Primary School
-					    </c:when>
-					</c:choose></div>
+        <div class="headerTD"><label>A.Y:&nbsp;<c:out default="" value="${currentAcademicYear}"/></label></div>
 
         <div id="container">
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-users"></i>Students</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/viewAll">View All</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/addNew">Add New</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/QuickStudentSave">Quick Student Save</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/viewAttendance">View Attendance</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/markAttendance">Mark Attendance</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/attendancemarkselectdate">Mark Monthly Attendance</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/StudentProcess/viewAll">View All</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/StudentProcess/addNew">Add New</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/StudentProcess/QuickStudentSave">Quick Student Save</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/AttendanceProcess/viewAttendance">View Attendance</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/AttendanceProcess/markAttendance">Mark Attendance</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/attendancemarkselectdate">Mark Monthly Attendance</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-money"></i>Fees</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesCollect">Fees Collect</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesStructure">Fees Structure</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherfeesCollect">Bus Fees Collect</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/feesCollect">Fees Collect</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/feesStructure">Fees Structure</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/otherfeesCollect">Bus Fees Collect</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-credit-card"></i>Expenses</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/AdminProcess/viewAllExpenses">Expenses</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/AdminProcess/viewAllExpenses">Expenses</a>
             </div>
             
             <!-- 1. Accounts (FA 4.0 compatible) -->
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-list-alt"></i>Accounts</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/AccountProcess/createAccount">Chart of Accounts</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/AccountProcess/createVoucher">Create Voucher</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/vouchersearch">View/Cancel Voucher</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/AccountProcess/viewCancelledVouchers">Cancelled Vouchers</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/AccountProcess/createAccount">Chart of Accounts</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/AccountProcess/createVoucher">Create Voucher</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/vouchersearch">View/Cancel Voucher</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/AccountProcess/viewCancelledVouchers">Cancelled Vouchers</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-file-text-o"></i>Documents</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/admissionAbstract">Admission Abstract</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/studentsDetailsBonafide">Bonafide Certificate</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/studentsDetailsStudyCertificate">Study Certificate</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/studentsArticleCertificate">Article 371</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/characterCertificate">Character Certificate</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/transferCertificate">Transfer Certificate</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/ExamDetailsProcess/generateHallTicket">Hall Ticket</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/PeriodProcess/generateTimeTable">Class Time Table</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/PeriodProcess/generateTeacherTimeTable">Teacher Time Table</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/DocumentsProcess/admissionAbstract">Admission Abstract</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/DocumentsProcess/studentsDetailsBonafide">Bonafide Certificate</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/DocumentsProcess/studentsDetailsStudyCertificate">Study Certificate</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/DocumentsProcess/studentsArticleCertificate">Article 371</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/DocumentsProcess/characterCertificate">Character Certificate</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/DocumentsProcess/transferCertificate">Transfer Certificate</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/ExamDetailsProcess/generateHallTicket">Hall Ticket</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/PeriodProcess/generateTimeTable">Class Time Table</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/PeriodProcess/generateTeacherTimeTable">Teacher Time Table</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil-square-o"></i>Exams</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/marksEntry">Enter Marks</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/marksEntrySub">Enter Marks All</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/getSubjectsExams">View Marks</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/getSubjectsExamsSub">View Marks All</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MarksDetailsProcess/marksEntry">Enter Marks</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MarksDetailsProcess/marksEntrySub">Enter Marks All</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MarksDetailsProcess/getSubjectsExams">View Marks</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MarksDetailsProcess/getSubjectsExamsSub">View Marks All</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-trophy"></i>Holistic Development Assessment</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/RatingDetailsProcess/ratingEntry">Enter Ratings</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/RatingDetailsProcess/getSubjectsAssessments">View Ratings</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/RatingDetailsProcess/ratingEntry">Enter Ratings</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/RatingDetailsProcess/getSubjectsAssessments">View Ratings</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-search"></i>Advance Search</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/advanceSearchStudents">Search</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/StudentProcess/advanceSearchStudents">Search</a>
             </div>
             
             <!-- 2. Generate Cards (FA 4.0 compatible) -->
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-print"></i>Generate Cards</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/Printids/generateIds">Student IDs</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/Printids/generateIdsEmployees">Staff IDs</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/Printids/generateIds">Student IDs</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/Printids/generateIdsEmployees">Staff IDs</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-book"></i>Library</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/LibraryProcess/addbooks">Add Books</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/LibraryProcess/viewbooks">View Books</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/LibraryProcess/issuebooks">Issue Books</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/LibraryProcess/returnbooks">Return Books</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/LibraryProcess/addbooks">Add Books</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/LibraryProcess/viewbooks">View Books</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/LibraryProcess/issuebooks">Issue Books</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/LibraryProcess/returnbooks">Return Books</a>
             </div>
                
             <!-- 3. Staff (FA 4.0 compatible) -->
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-user"></i>Staff</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/EmployeeProcess/ViewAllEmployee">View All</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/EmployeeProcess/addEmployeePage">Add Staff</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/attendanceMarkStaff">Mark Attendance</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/viewAttendanceStaff">View Attendance</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/EmployeeProcess/ViewAllEmployee">View All</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/EmployeeProcess/addEmployeePage">Add Staff</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/AttendanceProcess/attendanceMarkStaff">Mark Attendance</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/AttendanceProcess/viewAttendanceStaff">View Attendance</a>
             </div>
             
             <!-- 4. Sponsor (FA 4.0 compatible) -->
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-thumbs-o-up"></i>Sponsor</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/SponserProcess/ViewAllSponsor">View All</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/SponserProcess/addSponsorPage">Add Sponsor</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/SponserProcess/ViewAllSponsor">View All</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/SponserProcess/addSponsorPage">Add Sponsor</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-sign-in"></i>Login Staff</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/LoginProcess/viewLoginDetail">View Login Detail</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/LoginProcess/addLoginStaff">Add Staff Login</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/LoginProcess/viewLoginDetail">View Login Detail</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/LoginProcess/addLoginStaff">Add Staff Login</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-calendar"></i>Events</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/EventProcess/calendar">Create Event</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/EventProcess/viewCalendar">View Calendar</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/EventProcess/calendar">Create Event</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/EventProcess/viewCalendar">View Calendar</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-plus-square"></i>Extras</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/Backup&Restore">Backup</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/changePassword">Change Password</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/uploadattendance">Upload Attendance File</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/archiveViewAll">Archive Students</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/EmployeeProcess/archiveEmployeeViewAll">Archive Employee</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/Backup&Restore">Backup</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/changePassword">Change Password</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/uploadattendance">Upload Attendance File</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/StudentProcess/archiveViewAll">Archive Students</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/EmployeeProcess/archiveEmployeeViewAll">Archive Employee</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-shopping-cart"></i>Stock Management</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsMoveProcess/issueItems">Generate Receipts</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsMoveProcess/generateTaxInvoice">Generate Tax Invoice</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsMoveProcess/generateTaxInvoiceReport">Tax Invoice Report</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/purchaseItems">Purchase</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/purchaseOrder">Purchase Order</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/viewItems">View/Add Items</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessItemsMoveProcess/issueItems">Generate Receipts</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessItemsMoveProcess/generateTaxInvoice">Generate Tax Invoice</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessItemsMoveProcess/generateTaxInvoiceReport">Tax Invoice Report</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessItemsProcess/purchaseItems">Purchase</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessItemsProcess/purchaseOrder">Purchase Order</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessItemsProcess/viewItems">View/Add Items</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-truck"></i>Suppliers</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessSuppliersProcess/paymentSuppliers">Make Payment</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessSuppliersProcess/balanceSuppliers">Balance Report</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessSuppliersProcess/supplierPaymentReport">Payment & Receipt Report</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/MessSuppliersProcess/viewSuppliers">View/Add Suppliers</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessSuppliersProcess/paymentSuppliers">Make Payment</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessSuppliersProcess/balanceSuppliers">Balance Report</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessSuppliersProcess/supplierPaymentReport">Payment & Receipt Report</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/MessSuppliersProcess/viewSuppliers">View/Add Suppliers</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-bell"></i>Send Notifications</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/SMSProcess/sendSMS">SMS</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/sendemail">Email</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/SMSProcess/sendSMS">SMS</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/sendemail">Email</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-level-up"></i>Promotion</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/ClassProcess/promoteClass">Promotions</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/ClassProcess/promoteClass">Promotions</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-upload"></i>Import</a></h5>
             <div>
-                  <a class="menu-link" target="mainFrame" href="/littleflower/importfile">Import Files</a>
-                  <a class="menu-link" target="mainFrame" href="/littleflower/importfilefees">Import Fees Files</a>
+                  <a class="menu-link" target="mainFrame" href="/vision/importfile">Import Files</a>
+                  <a class="menu-link" target="mainFrame" href="/vision/importfilefees">Import Fees Files</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil"></i>Diary</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/DiaryProcess/getdiarystudent">Diary</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/DiaryProcess/viewdiarystudent">View Diary</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/DiaryProcess/getdiarystudent">Diary</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/DiaryProcess/viewdiarystudent">View Diary</a>
             </div>
             
             <!-- 5. Logbook (FA 4.0 compatible) -->
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-clipboard"></i>Logbook</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentDiaryProcess/getdiarystudent">Add Log</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentDiaryProcess/viewdiarystudent">View Logbook</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/StudentDiaryProcess/getdiarystudent">Add Log</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/StudentDiaryProcess/viewdiarystudent">View Logbook</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-question-circle"></i>Enquiry</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/EnquiryProcess/enquiry">Enquiry</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/EnquiryProcess/viewEnquiry">View Enquiry</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/EnquiryProcess/enquiry">Enquiry</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/EnquiryProcess/viewEnquiry">View Enquiry</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-tasks"></i>Staff Assignments</a></h5>
             <div>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/JobProcess/viewAllQueries">View Assignment</a>
-                 <a class="menu-link" target="mainFrame" href="/littleflower/JobProcess/viewAllTasks">View Tasks</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/JobProcess/viewAllQueries">View Assignment</a>
+                 <a class="menu-link" target="mainFrame" href="/vision/JobProcess/viewAllTasks">View Tasks</a>
             </div>
             
             <!-- 6. H.R. (FA 4.0 compatible) -->
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-sitemap"></i>H.R.</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/HrProcess/advanceSalary">Advance Salary</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/HrProcess/salaryApproval">Advance Salary Approval</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/HrProcess/salaryIssue">Advance Salary Issue</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/HrProcess/processSalary">Process Salary</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/HrProcess/issueStaffSalary">Issue Staff Salary</a>
+                <a class="menu-link" target="mainFrame" href="/vision/HrProcess/advanceSalary">Advance Salary</a>
+                <a class="menu-link" target="mainFrame" href="/vision/HrProcess/salaryApproval">Advance Salary Approval</a>
+                <a class="menu-link" target="mainFrame" href="/vision/HrProcess/salaryIssue">Advance Salary Issue</a>
+                <a class="menu-link" target="mainFrame" href="/vision/HrProcess/processSalary">Process Salary</a>
+                <a class="menu-link" target="mainFrame" href="/vision/HrProcess/issueStaffSalary">Issue Staff Salary</a>
             </div>
             
             <!-- 7. Leave Management (FA 4.0 compatible) -->
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-calendar-o"></i>Leave Management</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/HrProcess/leaveApplication">Leave Application</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/HrProcess/leaveApprovals">Leave Approvals</a>
+                <a class="menu-link" target="mainFrame" href="/vision/HrProcess/leaveApplication">Leave Application</a>
+                <a class="menu-link" target="mainFrame" href="/vision/HrProcess/leaveApprovals">Leave Approvals</a>
             </div>
 
             <!-- 8. Appointments (FA 4.0 compatible) -->
             <!-- <h5 class="sideaccordian"><a href="#"><i class="fa fa-clock-o"></i>Appointments</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/AppointmentProcess/viewAllAppointments">Appointment</a>
+                <a class="menu-link" target="mainFrame" href="/vision/AppointmentProcess/viewAllAppointments">Appointment</a>
             </div>
 
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-briefcase"></i>Case</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/CasesProcess/viewAllCases">Cases</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/CasesProcess/createCase">Create Cases</a>
+                <a class="menu-link" target="mainFrame" href="/vision/CasesProcess/viewAllCases">Cases</a>
+                <a class="menu-link" target="mainFrame" href="/vision/CasesProcess/createCase">Create Cases</a>
             </div>
 
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-exclamation-triangle"></i>Caveat</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/CaveatProcess/viewAllCaveats">Caveats</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/CaveatProcess/createCaveats">Create Caveat</a>
+                <a class="menu-link" target="mainFrame" href="/vision/CaveatProcess/viewAllCaveats">Caveats</a>
+                <a class="menu-link" target="mainFrame" href="/vision/CaveatProcess/createCaveats">Create Caveat</a>
             </div> -->
             
         </div>
