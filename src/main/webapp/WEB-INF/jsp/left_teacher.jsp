@@ -472,6 +472,11 @@ for(Cookie cookie : cookies){
             				 <a target="mainFrame" href="/littleflower/AttendanceProcess/markAttendance" style="font-size: 12px;">Mark Attendance</a>
             			</td>
             		</tr>
+            		<tr>
+            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
+            				 <a target="mainFrame" href="/littleflower/attendancemarkselectdate" style="font-size: 12px;">Mark Monthly Attendance</a>
+            			</td>
+            		</tr>
                 </table>
             </div>
              
@@ -631,19 +636,7 @@ for(Cookie cookie : cookies){
                     'height': '40px',
                     'z-index': '9999'
                 });
-                // --------------------------------------------------------------------------
-
-                // For add a notification on button click
-                // Parameter:
-                // text: Html do you want to show
-                // type: 'message' or 'error'
-                // permanent: True if you want to make a message permanent
-                // disappearTime: Time spent before closing message
-
-
-
-
-                // -----------------------------------------------------
+                
             });
         </script>
 
