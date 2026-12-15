@@ -502,11 +502,11 @@ for(Cookie cookie : cookies){
                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesCategoryClone">Clone Fees Category</a>
             </div>
             
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-bus"></i>Bus Fee</a></h5>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-bus"></i>Other Fee</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherFeesView">Bus Fees Category</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/StampFeesProcess/showOtherFeesDetails">Bus Fee Stamp</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherFeesCategoryClone">Clone Bus Fees Category</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherFeesView">Other Fees Category</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/StampFeesProcess/showOtherFeesDetails">Other Fee Stamp</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherFeesCategoryClone">Clone Other Fees Category</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil-square-o"></i>Exams</a></h5>

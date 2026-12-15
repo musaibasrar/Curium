@@ -457,400 +457,111 @@ for(Cookie cookie : cookies){
 					</c:choose></div>
 
         <div id="container" style="width: 95%" >
-            <h5 class="sideaccordian" ><a href="#">Students</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/StudentProcess/viewAll" style="font-size: 12px;">View All</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/StudentProcess/addNew" style="font-size: 12px;">Add New</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/AttendanceProcess/viewAttendance" style="font-size: 12px;">View Attendance</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/AttendanceProcess/markAttendance" style="font-size: 12px;">Mark Attendance</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/attendancemarkselectdate" style="font-size: 12px;">Mark Monthly Attendance</a>
-            			</td>
-            		</tr>
-                </table>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-users"></i>Students</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/viewAll">View All</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/addNew">Add New</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/QuickStudentSave">Quick Student Save</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/viewAttendance">View Attendance</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/markAttendance">Mark Attendance</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/attendancemarkselectdate">Mark Monthly Attendance</a>
             </div>
             
-            <h5 class="sideaccordian" ><a href="#">Fees</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/FeesProcess/feesCollect" style="font-size: 12px;">Fees Collect</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				<a target="mainFrame" href="/littleflower/FeesProcess/feesStructure" style="font-size: 12px;">Fees Structure</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/FeesProcess/otherfeesCollect" style="font-size: 12px;">Other Fees Collect</a>
-            			</td>
-            		</tr>
-            		<!-- <tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/feesCollectionDetails" style="font-size: 12px;">Fees Collection Details</a>
-            			</td>
-            		</tr> -->
-            		
-            		<!-- <tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/FeesProcess/feesReport" style="font-size: 12px;">Fees Report</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				<a target="mainFrame" href="/littleflower/FeesProcess/feesWaiveoffReport" style="font-size: 12px;">Fees Waive off Report</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/FeesProcess/feesConcessionReport" style="font-size: 12px;">Fees Concession Report</a>
-            			</td>
-            		</tr> -->
-                </table>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-money"></i>Fees</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesCollect">Fees Collect</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesStructure">Fees Structure</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherfeesCollect">Bus Fees Collect</a>
             </div>
-			
-            <h5 class="sideaccordian" ><a href="#">Documents</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<!-- <tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/DocumentsProcess/studentsDetailsReports" style="font-size: 12px;">Student Details</a>
-            			</td>
-            		</tr> -->
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				<a target="mainFrame" href="/littleflower/DocumentsProcess/admissionAbstract" style="font-size: 12px;">Admission Abstract</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/DocumentsProcess/studentsDetailsBonafide" style="font-size: 12px;">Bonafide Certificate</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/DocumentsProcess/studentsDetailsStudyCertificate" style="font-size: 12px;">Study Certificate</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				<a target="mainFrame" href="/littleflower/DocumentsProcess/characterCertificate" style="font-size: 12px;">Character Certificate</a>
-            			</td>
-            		</tr>
-            		<tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				<a target="mainFrame" href="/littleflower/DocumentsProcess/transferCertificate" style="font-size: 12px;">Transfer Certificate</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/ExamDetailsProcess/generateHallTicket" style="font-size: 12px;">Hall Ticket</a>
-            			</td>
-            		</tr>
-            		
-            		
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				            		                <a target="mainFrame" href="/littleflower/PeriodProcess/periodConfiguration" style="font-size: 12px;">Time Table</a>
-            			</td>
-            		</tr>
-
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				<a target="mainFrame" href="/littleflower/PeriodProcess/generateTimeTable" style="font-size: 12px;">Class Time Table</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/PeriodProcess/generateTeacherTimeTable" style="font-size: 12px;">Teacher Time Table</a>
-            			</td>
-            		</tr>
-                </table>
+            
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-file-text-o"></i>Documents</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/admissionAbstract">Admission Abstract</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/studentsDetailsBonafide">Bonafide Certificate</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/studentsDetailsStudyCertificate">Study Certificate</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/studentsArticleCertificate">Article 371</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/characterCertificate">Character Certificate</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/DocumentsProcess/transferCertificate">Transfer Certificate</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/ExamDetailsProcess/generateHallTicket">Hall Ticket</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/PeriodProcess/generateTimeTable">Class Time Table</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/PeriodProcess/generateTeacherTimeTable">Teacher Time Table</a>
+            </div>
+            
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil-square-o"></i>Exams</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/marksEntry">Enter Marks</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/marksEntrySub">Enter Marks All</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/getSubjectsExams">View Marks</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/getSubjectsExamsSub">View Marks All</a>
+            </div>
+            
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-search"></i>Advance Search</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/advanceSearchStudents">Search</a>
+            </div>
+            
+            <!-- 3. Staff (FA 4.0 compatible) -->
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-user"></i>Staff</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/EmployeeProcess/ViewAllEmployee">View All</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/EmployeeProcess/addEmployeePage">Add Staff</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/attendanceMarkStaff">Mark Attendance</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/viewAttendanceStaff">View Attendance</a>
             </div>
             
             
-           <h5 class="sideaccordian" ><a href="#">Exams</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-					<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/MarksDetailsProcess/marksEntry" style="font-size: 12px;">Enter Marks SA</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/MarksDetailsProcess/marksEntrySub" style="font-size: 12px;">Enter Marks FA</a>
-            			</td>
-            		</tr>
-					<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				<a target="mainFrame" href="/littleflower/MarksDetailsProcess/getSubjectsExams" style="font-size: 12px;">View Marks SA</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				<a target="mainFrame" href="/littleflower/MarksDetailsProcess/getSubjectsExamsSub" style="font-size: 12px;">View Marks FA</a>
-            			</td>
-            		</tr>
-            		<!-- <tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/MarksDetailsProcess/progressReport" style="font-size: 12px;">Generate Report</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				<a target="mainFrame" href="/littleflower/MarksDetailsProcess/getGraphicalReportData" style="font-size: 12px;">Graphical Report</a>
-            			</td>
-            		</tr> -->
-                </table>
+              <!-- 2. Generate Cards (FA 4.0 compatible) -->
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-print"></i>Generate Cards</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/Printids/generateIds">Student IDs</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/Printids/generateIdsEmployees">Staff IDs</a>
+            </div>
+            
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-book"></i>Library</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/LibraryProcess/addbooks">Add Books</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/LibraryProcess/viewbooks">View Books</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/LibraryProcess/issuebooks">Issue Books</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/LibraryProcess/returnbooks">Return Books</a>
             </div>
             
             
-                  <h5 class="sideaccordian" ><a href="#">Advance Search</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/StudentProcess/advanceSearchStudents" style="font-size: 12px;">Search</a>
-            			</td>
-            		</tr>
-                </table>
-            </div>
-            
-             <h5 class="sideaccordian" ><a href="#">Staff</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/EmployeeProcess/ViewAllEmployee" style="font-size: 12px;">View All</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/EmployeeProcess/addEmployeePage" style="font-size: 12px;">Add Staff</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/AttendanceProcess/attendanceMarkStaff" style="font-size: 12px;">Mark Attendance</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-								<a target="mainFrame" href="/littleflower/AttendanceProcess/viewAttendanceStaff" style="font-size: 12px;">View Attendance</a>            				 
-            			</td>
-            		</tr>
-            		<!-- <tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/AttendanceProcess/attendanceExportViewStaff" style="font-size: 12px;">Export Attendance</a>
-            			</td>
-            		</tr> -->
-                </table>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-plus-square"></i>Extras</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/changePassword">Change Password</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/archiveViewAll">Archive Students</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/EmployeeProcess/archiveEmployeeViewAll">Archive Employee</a>
             </div>
             
             
-             <h5 class="sideaccordian" ><a href="#">Generate Cards</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/Printids/generateIds" style="font-size: 12px;">Student IDs</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/Printids/generateIdsEmployees" style="font-size: 12px;">Staff IDs</a>
-            			</td>
-            		</tr>
-                </table>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-bell"></i>Send Notifications</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/SMSProcess/sendSMS">SMS</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/sendemail">Email</a>
             </div>
             
-             <h5 class="sideaccordian" ><a href="#">Library</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/LibraryProcess/addbooks" style="font-size: 12px;">Add Books</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/LibraryProcess/viewbooks" style="font-size: 12px;">View Books</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/LibraryProcess/issuebooks" style="font-size: 12px;">Issue Books</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/LibraryProcess/returnbooks" style="font-size: 12px;">Return Books</a>
-            			</td>
-            		</tr>
-            		
-                </table>
-            </div>
-               
-            
-            
-            <h5 class="sideaccordian" ><a href="#">Extras</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/Backup&Restore" style="font-size: 12px;">Backup</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				<a target="mainFrame" href="/littleflower/changePassword" style="font-size: 12px;">Change Password</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				<a target="mainFrame" href="/littleflower/uploadattendance" style="font-size: 12px;">Upload Attendance File</a>
-            			</td>
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/StudentProcess/archiveViewAll" style="font-size: 12px;">Archive Students</a>
-            			</td>
-            		</tr>
-                </table>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-level-up"></i>Promotion</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/ClassProcess/promoteClass">Promotions</a>
             </div>
             
-          
-            <h5 class="sideaccordian" ><a href="#">Send Notifications</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/SMSProcess/sendSMS" style="font-size: 12px;">SMS</a>
-            			</td>
-            		</tr>
-            		<!-- <tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				<a target="mainFrame" href="/littleflower/sendemail" style="font-size: 12px;">Email</a>
-            			</td>
-            		</tr> -->
-                </table>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil"></i>Diary</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/DiaryProcess/getdiarystudent">Diary</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/DiaryProcess/viewdiarystudent">View Diary</a>
             </div>
             
-               <h5 class="sideaccordian" ><a href="#">Promotion</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				<a target="mainFrame" href="/littleflower/ClassProcess/promoteClass" style="font-size: 12px;">Promotions</a>
-            			</td>
-            		</tr>
-                </table>
+            <!-- 5. Logbook (FA 4.0 compatible) -->
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-clipboard"></i>Logbook</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentDiaryProcess/getdiarystudent">Add Log</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentDiaryProcess/viewdiarystudent">View Logbook</a>
             </div>
             
-            
-           <!--  <h5 style="font-size: 12px"><a href="#" >Import</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-                              <a target="mainFrame" href="/littleflower/importfile" style="font-size: 12px;">Import Files</a><br/>
-				        </td>
-				     </tr>
-				     <tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-                              <a target="mainFrame" href="/littleflower/importfilefees" style="font-size: 12px;">Import Fees Files</a><br/>
-				        </td>
-				     </tr>
-				 </table>
-            </div> -->
-             <h5 class="sideaccordian" ><a href="#">Diary</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/DiaryProcess/getdiarystudent" style="font-size: 12px;">Diary</a>
-            			</td>
-            			
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/DiaryProcess/viewdiarystudent" style="font-size: 12px;">View Diary</a>
-            			</td>
-            			
-            		</tr>
-            		
-                </table>
-            </div>
-             <h5 class="sideaccordian" ><a href="#">Logbook</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/StudentDiaryProcess/getdiarystudent" style="font-size: 12px;">Add Log</a>
-            			</td>
-            			
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/StudentDiaryProcess/viewdiarystudent" style="font-size: 12px;">View Logbook</a>
-            			</td>
-            			
-            		</tr>
-                </table>
-            </div>
-             <h5 class="sideaccordian" ><a href="#">Enquiry</a></h5>
-            <div style="padding-left: 0px;padding-right: 0px;">
-            	<table style=" border-collapse: collapse;width: 100%">
-            	
-            	<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/EnquiryProcess/enquiry" style="font-size: 12px;">Enquiry</a>
-            			</td>
-            			
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/EnquiryProcess/viewEnquiry" style="font-size: 12px;">View Enquiry</a>
-            			</td>
-            			
-            		</tr>
-            	
-            		<!-- <tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;background-color: #f5f8f9;">
-            				 <a target="mainFrame" href="/littleflower/EnquiryProcess/newEnquiry" style="font-size: 12px;">Enquiry</a>
-            			</td>
-            			
-            		</tr>
-            		<tr>
-            			<td style="text-align: left;  padding: 4px;padding-left:20px ;">
-            				 <a target="mainFrame" href="/littleflower/EnquiryProcess/newEnquiry" style="font-size: 12px;">View Enquiries</a>
-            			</td>
-            			
-            		</tr> -->
-                </table>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-question-circle"></i>Enquiry</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/EnquiryProcess/enquiry">Enquiry</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/EnquiryProcess/viewEnquiry">View Enquiry</a>
             </div>
             
             </div>

@@ -447,10 +447,10 @@ for(Cookie cookie : cookies){
             </div>
             
             
-              <h5 class="sideaccordian"><a href="#"><i class="fa fa-money"></i>Fees</a></h5>
+             <h5 class="sideaccordian"><a href="#"><i class="fa fa-money"></i>Fees</a></h5>
             <div>
                 <a class="menu-link" target="mainFrame" href="/littleflower/feessummary">Fees Summary</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/feesCollectionDetails">Fees Collection Details</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesCollection/feesCollectionDetails">Fees Collection Details</a>
                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesReport">Fees Report</a>
                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesReportDue">Fees Due Report</a>
                 <a class="menu-link" target="mainFrame" href="/littleflower/feescollectiondetailscategory">Fees Collection Head Wise</a>
@@ -464,30 +464,23 @@ for(Cookie cookie : cookies){
                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/defaulterReport">Defaulter Report</a>
                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/dndReport">DND Report</a>
                 <a class="menu-link" target="mainFrame" href="/littleflower/otherfeescancelledreceipts">Cancelled Bus Fees Receipts</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesOutstanding">Fees Outstanding</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/consolidatedFeesReportDue">Fees Due Consolidated Report</a>
             </div>
 
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil-square-o"></i>Exams</a></h5>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-list-alt"></i>Accounts</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/progressReportSingleExams">Marks Card</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/progressReport">Consolidated Marks Card</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/prePrimaryProgressReport">Pre Primary Marks Card</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/getGraphicalReportData">Graphical Report</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/rankReport">Generate Student Rank</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/AccountProcess/generalLedgerReport">General Ledger Report</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/incomestatement">Income Statement</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/receiptpayment">R & P Statement</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/daybook">Day Book</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/trialbalance">Trial Balance</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/AccountProcess/balanceSheet">Balance Sheet</a>
             </div>
             
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-shopping-cart"></i>Stock Receipts</a></h5>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-credit-card"></i>Expense</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsMoveProcess/billsReport">Receipts Report</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsMoveProcess/getDueReport">Due Report</a>
-            </div>
-            
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-bar-chart"></i>Stock</a></h5>
-            
-            <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/currentStock">Stock Quantity Report</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/batchStock">Stock Price Report</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/issuanceStock">Stock Issuance Report</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/receiveStock">Stock Received Report</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/adminexpensesreport">Expense Report</a>
             </div>
              
             

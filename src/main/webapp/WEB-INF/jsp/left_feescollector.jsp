@@ -592,11 +592,26 @@ for(Cookie cookie : cookies){
   <div class="headerTD"><label>A.Y:&nbsp;<c:out default="" value="${currentAcademicYear}"/></label></div>
 
         <div id="container" style="width: 95%" >
+        
+        <h5 class="sideaccordian"><a href="#"><i class="fa fa-users"></i>Students</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/viewAll">View All</a>
+            </div>
+            
               <h5 class="sideaccordian"><a href="#"><i class="fa fa-money"></i>Fees</a></h5>
             <div>
                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesCollect">Fees Collect</a>
                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesStructure">Fees Structure</a>
                 <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherfeesCollect">Bus Fees Collect</a>
+            </div>
+            
+             <!-- 1. Accounts (FA 4.0 compatible) -->
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-list-alt"></i>Accounts</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/AccountProcess/createAccount">Chart of Accounts</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/AccountProcess/createVoucher">Create Voucher</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/vouchersearch">View/Cancel Voucher</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/AccountProcess/viewCancelledVouchers">Cancelled Vouchers</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-file-text-o"></i>Documents</a></h5>
@@ -612,12 +627,16 @@ for(Cookie cookie : cookies){
                 <a class="menu-link" target="mainFrame" href="/littleflower/PeriodProcess/generateTeacherTimeTable">Teacher Time Table</a>
             </div>
             
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil-square-o"></i>Exams</a></h5>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-search"></i>Advance Search</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/marksEntry">Enter Marks</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/getSubjectsExams">View Marks</a>
-                <!-- <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/progressReport">Generate Report</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/getGraphicalReportData">Graphical Report</a> -->
+                 <a class="menu-link" target="mainFrame" href="/littleflower/StudentProcess/advanceSearchStudents">Search</a>
+            </div>
+            
+             <!-- 2. Generate Cards (FA 4.0 compatible) -->
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-print"></i>Generate Cards</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/Printids/generateIds">Student IDs</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/Printids/generateIdsEmployees">Staff IDs</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-plus-square"></i>Extras</a></h5>
@@ -625,24 +644,13 @@ for(Cookie cookie : cookies){
                 <a class="menu-link" target="mainFrame" href="/littleflower/changePassword">Change Password</a>
             </div>
             
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-shopping-cart"></i>Stock Management</a></h5>
-        	
-          <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsMoveProcess/issueItems">Generate Receipts</a>
-                <!-- <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsMoveProcess/issueItems">Issue</a> -->
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/purchaseItems">Purchase</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessItemsProcess/viewItems">View/Add Items</a>
-            </div>
             
-            
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-truck"></i>Suppliers</a></h5>
-              
-              <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessSuppliersProcess/paymentSuppliers">Make Payment</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessSuppliersProcess/balanceSuppliers">Balance Report</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessSuppliersProcess/supplierPaymentReport">Payment & Receipt Report</a>
-                <a class="menu-link" target="mainFrame" href="/littleflower/MessSuppliersProcess/viewSuppliers">View/Add Suppliers</a>
+             <h5 class="sideaccordian"><a href="#"><i class="fa fa-question-circle"></i>Enquiry</a></h5>
+            <div>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/EnquiryProcess/enquiry">Enquiry</a>
+                 <a class="menu-link" target="mainFrame" href="/littleflower/EnquiryProcess/viewEnquiry">View Enquiry</a>
             </div>
+           
             
             </div>
                    

@@ -347,17 +347,21 @@ for(Cookie cookie : cookies){
 
         <div id="container" style="width: 95%" >
             
-            <h5 style="font-size: 12px"><a href="#">Fees</a></h5>
+            <h5 class="sideaccordian"><a href="#"><i class="fa fa-money"></i>Fees</a></h5>
             <div>
-                <a target="mainFrame" href="/littleflower/FeesProcess/feesView" style="font-size: 12px;">Fees Category</a><br/>
-                <a target="mainFrame" href="/littleflower/StampFeesProcess/showFeesDetails" style="font-size: 12px;">Stamp Fee</a><br/>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesView">Fees Category</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/StampFeesProcess/showFeesDetails">Stamp Fee</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/StampFeesProcess/showFeesDetailsAllStudents">Stamp Fee All</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/StampFeesProcess/showSingleFeesDetails">Stamp Single Fee</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/bulkConcession">Bulk Concession</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/feesCategoryClone">Clone Fees Category</a>
             </div>
             
-            <h5 style="font-size: 12px"><a href="#">Other Fee</a></h5>
+           <h5 class="sideaccordian"><a href="#"><i class="fa fa-bus"></i>Other Fee</a></h5>
             <div>
-                <a target="mainFrame" href="/littleflower/FeesProcess/otherFeesView" style="font-size: 12px;">Other Fees Category</a><br/>
-                <a target="mainFrame" href="/littleflower/StampFeesProcess/showOtherFeesDetails" style="font-size: 12px;">Other Fee Stamp</a><br/>
-
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherFeesView">Other Fees Category</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/StampFeesProcess/showOtherFeesDetails">Other Fee Stamp</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/FeesProcess/otherFeesCategoryClone">Clone Other Fees Category</a>
             </div>
             
             <h5 style="font-size: 12px"><a href="#">Exams</a></h5>

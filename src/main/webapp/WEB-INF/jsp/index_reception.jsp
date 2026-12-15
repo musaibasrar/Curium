@@ -141,7 +141,7 @@ for(Cookie cookie : cookies){
 
             <frameset  cols="195,*" frameborder="0" border="0" framespacing="0">
                 <frame  src="/littleflower/left_reception" name="leftFrame" scrolling="NO"  frameborder="1"   />
-                <frame src="/littleflower/StudentProcess/viewAll" name="mainFrame" scrolling="yes" />
+                <frame src="/littleflower/welcome" name="mainFrame" scrolling="yes" />
             </frameset>
 
    
