@@ -1317,5 +1317,109 @@ response.getWriter().println(buffer.toString());
 	        	        throw new IllegalArgumentException("Fees category for the given student does not exist");
 	        	    }
 		}
+
+		/**
+		 * Loads fee categories for the clone screen.
+		 * "Current & Next Year" (or no year) loads the current + next year list, otherwise only the given year.
+		 */
+		private FeescategoryResponseDto readFeesCategoryForYear(String branchid, String currentAcademicYear, String academicYear) {
+			if (isCurrentAndNextYear(academicYear)) {
+				return viewFees(branchid, currentAcademicYear);
+			}
+			FeescategoryResponseDto feescategoryResponseDto = new FeescategoryResponseDto();
+			if (branchid != null) {
+				feescategoryResponseDto.setFeescategory(
+						new feesCategoryDAO().readListOfObjects(Integer.parseInt(branchid), academicYear.trim()));
+				feescategoryResponseDto.setSuccess(true);
+			}
+			return feescategoryResponseDto;
+		}
+
+		/**
+		 * Filters fee categories by academic year (DB query) and by the selected classes.
+		 * No class selected means all classes.
+		 */
+		public FeescategoryResponseDto filterFeesCategoryByClass(String branchid, String currentAcademicYear,
+				String[] classNames, String academicYear) {
+			FeescategoryResponseDto feescategoryResponseDto = readFeesCategoryForYear(branchid, currentAcademicYear, academicYear);
+			List<String> selectedClasses = new ArrayList<String>();
+			if (classNames != null) {
+				for (String className : classNames) {
+					if (!DataUtil.emptyString(className).equalsIgnoreCase("")) {
+						selectedClasses.add(className.trim() + "--");
+					}
+				}
+			}
+			if (feescategoryResponseDto.getFeescategory() != null && !selectedClasses.isEmpty()) {
+				List<Feescategory> filtered = new ArrayList<Feescategory>();
+				for (Feescategory fees : feescategoryResponseDto.getFeescategory()) {
+					String particularName = DataUtil.emptyString(fees.getParticularname());
+					for (String classPrefix : selectedClasses) {
+						if (particularName.startsWith(classPrefix)) {
+							filtered.add(fees);
+							break;
+						}
+					}
+				}
+				feescategoryResponseDto.setFeescategory(filtered);
+			}
+			return feescategoryResponseDto;
+		}
+
+		public ResultResponse cloneFeesCategory(String[] selectedIds, Map<String, String> amounts,
+				Map<String, String> installments, String targetYear, String branchid, String currentAcademicYear,
+				String userlogin, String sourceAcademicYear) {
+
+			if (selectedIds == null || selectedIds.length == 0) {
+				return ResultResponse.builder().success(false).message("Please select at least one fees category to clone").build();
+			}
+			if (DataUtil.emptyString(targetYear).equalsIgnoreCase("")) {
+				return ResultResponse.builder().success(false).message("Please select the academic year").build();
+			}
+
+			// Server-side validation: only ids belonging to this branch's displayed list (filtered year) are accepted
+			FeescategoryResponseDto source = readFeesCategoryForYear(branchid, currentAcademicYear, sourceAcademicYear);
+			Map<String, Feescategory> validRecords = new HashMap<String, Feescategory>();
+			if (source.getFeescategory() != null) {
+				for (Feescategory fees : source.getFeescategory()) {
+					validRecords.put(String.valueOf(fees.getIdfeescategory()), fees);
+				}
+			}
+
+			// Duplicate prevention: existing name + class combinations in the target year
+			List<String> existing = new ArrayList<String>();
+			for (Feescategory fees : new feesCategoryDAO().readListOfObjects(Integer.parseInt(branchid), targetYear)) {
+				existing.add((fees.getFeescategoryname() + "|" + fees.getParticularname()).toLowerCase());
+			}
+
+			int cloned = 0, skipped = 0, invalid = 0;
+			for (String id : selectedIds) {
+				Feescategory original = validRecords.get(id);
+				int amount = DataUtil.parseInt(amounts.get(id));
+				int totalInstallments = DataUtil.parseInt(installments.get(id));
+				if (original == null || amount <= 0 || totalInstallments <= 0) {
+					invalid++;
+					continue;
+				}
+				String key = (original.getFeescategoryname() + "|" + original.getParticularname()).toLowerCase();
+				if (existing.contains(key)) {
+					skipped++;
+					continue;
+				}
+				FeesCategoryDto feesCategoryDto = new FeesCategoryDto();
+				feesCategoryDto.setFromClass(new String[] { DataUtil.emptyString(original.getParticularname()).split("--")[0] });
+				feesCategoryDto.setFeesCategory(original.getFeescategoryname());
+				feesCategoryDto.setAmount(String.valueOf(amount));
+				feesCategoryDto.setCategoryYear(targetYear);
+				feesCategoryDto.setTotalInstallments(totalInstallments);
+				feesCategoryDto.setMonths(null);
+				addFeesParticular(feesCategoryDto, branchid, userlogin);
+				existing.add(key);
+				cloned++;
+			}
+			return ResultResponse.builder().success(cloned > 0)
+					.message("Cloned: " + cloned + ", Skipped (already exists): " + skipped + ", Invalid: " + invalid)
+					.build();
+		}
 }
 
