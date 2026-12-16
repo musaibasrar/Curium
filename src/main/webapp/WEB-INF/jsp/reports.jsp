@@ -465,6 +465,7 @@ for(Cookie cookie : cookies){
                 <a class="menu-link" target="mainFrame" href="/fathima/FeesProcess/dndReport">DND Report</a>
                 <a class="menu-link" target="mainFrame" href="/fathima/otherfeescancelledreceipts">Cancelled Bus Fees Receipts</a>
                 <a class="menu-link" target="mainFrame" href="/fathima/FeesProcess/feesOutstanding">Fees Outstanding</a>
+                <a class="menu-link" target="mainFrame" href="/fathima/FeesProcess/consolidatedFeesReportDue">Fees Due Consolidated Report</a>
             </div>
             
             
