@@ -1143,32 +1143,65 @@ public class FeesCollectionService {
 	public ResultResponse exportDataForStudentsFeesReport(StudentFeesDto dto) {
 
 		ResultResponse result = ResultResponse.builder().build();
-		
-		try {
+
+		try (XSSFWorkbook workbook = new XSSFWorkbook()) {
 
 			List<StudentFeesReport> studentFeesReportList = dto.getStudentFeesReportList();
-			
-			// Creating an excel file
-			XSSFWorkbook workbook = new XSSFWorkbook();
 			XSSFSheet sheet = workbook.createSheet("ListOfStudents");
-			Map<String, Object[]> data = new HashMap<String, Object[]>();
-			Map<String, Object[]> headerData = new HashMap<String, Object[]>();
-			headerData.put("Header",
-					new Object[] { "UID", "Admission Number","Student Name", "Class & Sec","Father Name", "Contact Number", "Fees Details", "Total Due Summary", "Total Fees Summary"});
-			int i = 1;
+
+			// Pass 1: Collect all unique fee category names in insertion order for dynamic columns
+			Set<String> feeCategoryColumns = new LinkedHashSet<>();
 			for (StudentFeesReport studentFeesReport : studentFeesReportList) {
-				
 				List<Studentfeesstructure> sfs = studentFeesReport.getStudentFeesStructure();
-				String feesDetails = "";
-				Long dueAmount = 0l;
-				Long totalAmount = 0l;
-				
-				for (Studentfeesstructure studentFee : sfs) {
-					Long feesDue = studentFee.getFeesamount()-studentFee.getFeespaid() - studentFee.getConcession() - studentFee.getWaiveoff();
-					Long feesTotal = studentFee.getFeesamount() - studentFee.getConcession() - studentFee.getWaiveoff();
-					dueAmount = dueAmount+studentFee.getFeesamount()-studentFee.getFeespaid()-studentFee.getConcession()-studentFee.getWaiveoff();
-					totalAmount = totalAmount+studentFee.getFeesamount()-studentFee.getConcession()-studentFee.getWaiveoff();
-					feesDetails=feesDetails+studentFee.getFeescategory().getFeescategoryname()+":"+feesDue+"/"+feesTotal+"\n";
+				if (sfs != null) {
+					for (Studentfeesstructure studentFee : sfs) {
+						feeCategoryColumns.add(studentFee.getFeescategory().getFeescategoryname());
+					}
+				}
+
+				List<Studentotherfeesstructure> otherSfs = studentFeesReport.getStudentOtherFeesStructure();
+				if (otherSfs != null) {
+					for (Studentotherfeesstructure otherFee : otherSfs) {
+						feeCategoryColumns.add(otherFee.getOtherfeescategory().getFeescategoryname() + " (Other)");
+					}
+				}
+			}
+
+			// Build dynamic header list
+			List<Object> headers = new ArrayList<>();
+			headers.add("UID");
+			headers.add("Admission Number");
+			headers.add("Student Name");
+			headers.add("Class & Sec");
+			headers.add("Father Name");
+			headers.add("Contact Number");
+			headers.addAll(feeCategoryColumns);
+			headers.add("Total Paid Summary");
+			headers.add("Total Due Summary");
+			headers.add("Total Fees Summary");
+
+			// Pass 2: Build student rows with each fee category's due amount in its own column
+			List<Object[]> rows = new ArrayList<>();
+			for (StudentFeesReport studentFeesReport : studentFeesReportList) {
+
+				Map<String, Long> categoryDueMap = new HashMap<>();
+				long paidAmount = 0L;
+				long dueAmount = 0L;
+				long totalAmount = 0L;
+
+				List<Studentfeesstructure> sfs = studentFeesReport.getStudentFeesStructure();
+				if (sfs != null) {
+					for (Studentfeesstructure studentFee : sfs) {
+						long feesTotal = studentFee.getFeesamount() - studentFee.getConcession() - studentFee.getWaiveoff();
+						long feesPaid = studentFee.getFeespaid();
+						long feesDue = feesTotal - feesPaid;
+						paidAmount += feesPaid;
+						dueAmount += feesDue;
+						totalAmount += feesTotal;
+
+						String categoryName = studentFee.getFeescategory().getFeescategoryname();
+						categoryDueMap.merge(categoryName, feesDue, Long::sum);
+					}
 				}
 
 				// Other fees: only filled by the consolidated fees due report
@@ -1176,62 +1209,76 @@ public class FeesCollectionService {
 				if (otherSfs != null) {
 					for (Studentotherfeesstructure otherFee : otherSfs) {
 						long feesTotal = toLong(otherFee.getFeesamount()) - toLong(otherFee.getConcession()) - toLong(otherFee.getWaiveoff());
-						long feesDue = feesTotal - toLong(otherFee.getFeespaid());
-						dueAmount = dueAmount + feesDue;
-						totalAmount = totalAmount + feesTotal;
-						feesDetails = feesDetails + otherFee.getOtherfeescategory().getFeescategoryname() + " (Other):" + feesDue + "/" + feesTotal + "\n";
+						long feesPaid = toLong(otherFee.getFeespaid());
+						long feesDue = feesTotal - feesPaid;
+						paidAmount += feesPaid;
+						dueAmount += feesDue;
+						totalAmount += feesTotal;
+
+						String otherCategoryName = otherFee.getOtherfeescategory().getFeescategoryname() + " (Other)";
+						categoryDueMap.merge(otherCategoryName, feesDue, Long::sum);
 					}
 				}
-				
-				data.put(Integer.toString(i),
-						new Object[] { DataUtil.emptyString(studentFeesReport.getParents().getStudent().getStudentexternalid()),  DataUtil.emptyString(studentFeesReport.getParents().getStudent().getAdmissionnumber()),
-								 DataUtil.emptyString(studentFeesReport.getParents().getStudent().getName()),
-								 DataUtil.emptyString(studentFeesReport.getParents().getStudent().getClassstudying().replace("--", " ")),
-								 DataUtil.emptyString(studentFeesReport.getParents().getFathersname()),
-								 DataUtil.emptyString(studentFeesReport.getParents().getContactnumber()),
-								 DataUtil.emptyString(feesDetails),
-								 String.valueOf(dueAmount),
-								 String.valueOf(totalAmount) });
-				i++;
+
+				List<Object> rowData = new ArrayList<>();
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getStudent().getStudentexternalid()));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getStudent().getAdmissionnumber()));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getStudent().getName()));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getStudent().getClassstudying().replace("--", " ")));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getFathersname()));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getContactnumber()));
+
+				// Add due amount for each dynamic fee category column (0 if not applicable to this student)
+				for (String category : feeCategoryColumns) {
+					rowData.add(categoryDueMap.getOrDefault(category, 0L));
+				}
+
+				rowData.add(paidAmount);
+				rowData.add(dueAmount);
+				rowData.add(totalAmount);
+
+				rows.add(rowData.toArray());
 			}
-			
+
+			// Write header row
 			Row headerRow = sheet.createRow(0);
-			Object[] objArrHeader = headerData.get("Header");
-			int cellnum1 = 0;
-			for (Object obj : objArrHeader) {
-				Cell cell = headerRow.createCell(cellnum1++);
-				if (obj instanceof String)
+			int headerCellNum = 0;
+			for (Object obj : headers) {
+				Cell cell = headerRow.createCell(headerCellNum++);
+				if (obj instanceof String) {
 					cell.setCellValue((String) obj);
-			}
-			Set<String> keyset = data.keySet();
-			int rownum = 1;
-			for (String key : keyset) {
-				Row row = sheet.createRow(rownum++);
-				Object[] objArr = data.get(key);
-				int cellnum = 0;
-				for (Object obj : objArr) {
-					Cell cell = row.createCell(cellnum++);
-					if (obj instanceof Date)
-						cell.setCellValue((Date) obj);
-					else if (obj instanceof Boolean)
-						cell.setCellValue((Boolean) obj);
-					else if (obj instanceof String)
-						cell.setCellValue((String) obj);
-					else if (obj instanceof Double)
-						cell.setCellValue((Double) obj);
 				}
 			}
-				
-				FileOutputStream out = new FileOutputStream(new File(System.getProperty("java.io.tmpdir")+"/studentsfeesreport.xlsx"));
+
+			// Write data rows
+			int rowNum = 1;
+			for (Object[] objArr : rows) {
+				Row row = sheet.createRow(rowNum++);
+				int cellNum = 0;
+				for (Object obj : objArr) {
+					Cell cell = row.createCell(cellNum++);
+					if (obj instanceof Date) {
+						cell.setCellValue((Date) obj);
+					} else if (obj instanceof Boolean) {
+						cell.setCellValue((Boolean) obj);
+					} else if (obj instanceof String) {
+						cell.setCellValue((String) obj);
+					} else if (obj instanceof Number) {
+						cell.setCellValue(((Number) obj).doubleValue());
+					}
+				}
+			}
+
+			try (FileOutputStream out = new FileOutputStream(new File(System.getProperty("java.io.tmpdir") + "/studentsfeesreport.xlsx"))) {
 				workbook.write(out);
-				out.close();
-				result.setSuccess(true);
-			
+			}
+			result.setSuccess(true);
+
 		} catch (Exception e) {
 			e.printStackTrace();
+			result.setSuccess(false);
 		}
-		result.setSuccess(false);
-		// getFile(name, path);
+
 		return result;
 	}
 
