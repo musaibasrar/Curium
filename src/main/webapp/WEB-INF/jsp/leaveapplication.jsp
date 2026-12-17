@@ -438,9 +438,9 @@
 
 	 function addRow() {
          var rowCount = document.getElementById('dataTable').rows.length;   
-         var col1="<td class='dataTextInActive'><input type='date' name='fromdate' id=from_date_"+rowCount+" /></td>";
-         var col2="<td class='dataTextInActive'><input type='date' name='todate' onblur='checkDates("+rowCount+")' id=to_date_"+rowCount+" /></td>";
-         var col3="<td class='dataTextInActive'><label><select name='leavetypename' id='leavetypename_"+rowCount+"' style='width: 240px' > <option selected></option> <c:forEach items='${leavetypemaster}' var='leavetypemaster'><option value='${leavetypemaster.idleavetypemaster}'><c:out value='${leavetypemaster.leavetypename}'/></option></c:forEach></select></label></td>";
+         var col1="<td class='dataTextInActive'><label><select name='leavetypename' id='leavetypename_"+rowCount+"' style='width: 240px' > <option selected></option> <c:forEach items='${teacherleavedetailslist}' var='teacherleave'><c:if test='${teacherleave.remainingleaves gt 0}'><option value='${teacherleave.leaveTypeMaster.idleavetypemaster}'><c:out value='${teacherleave.leaveTypeMaster.leavetypename}'/></option></c:if></c:forEach></select></label></td>";
+         var col2="<td class='dataTextInActive'><input type='date' name='fromdate' id=from_date_"+rowCount+" /></td>";
+         var col3="<td class='dataTextInActive'><input type='date' name='todate' onblur='checkDates("+rowCount+")' id=to_date_"+rowCount+" /></td>";
          var col4="<td class='dataTextInActive'><input type='text' name='reason' id=reason_"+rowCount+" /></td>";
          var newRow = $("<tr class='trClass'>"+col1+col2+col3+col4+"</tr>");
          $(function() {
@@ -507,6 +507,9 @@ for(Cookie cookie : cookies){
 %>
 <body>
 	<form id="form1" method="POST">
+		<c:if test="${not empty leavemessage}">
+			<div class="alignRightFields" style="color: red; font-size: 13px; text-align: center;"><c:out value="${leavemessage}" /></div>
+		</c:if>
 		
 		<div id="effect" class="ui-widget-content ui-corner-all">
 			<div id="tabs">
@@ -514,6 +517,36 @@ for(Cookie cookie : cookies){
 					<li><a href="#tabs-1">Apply Leave</a></li>
 				</ul>
 				<div id="tabs-1">
+					<table width="50%">
+						<tr>
+							<td class="headerTD">Leave Summary</td>
+						</tr>
+					</table>
+					<table width="50%" border="1">
+						<thead>
+							<tr>
+								<td class="headerText">Leave Type</td>
+								<td class="headerText">Allocated</td>
+								<td class="headerText">Utilized</td>
+								<td class="headerText">Remaining</td>
+							</tr>
+						</thead>
+						<tbody>
+							<c:forEach items="${teacherleavedetailslist}" var="teacherleave">
+								<tr>
+									<td class="dataText"><c:out value="${teacherleave.leaveTypeMaster.leavetypename}" /></td>
+									<td class="dataText"><c:out value="${teacherleave.numberofleaves}" /></td>
+									<td class="dataText"><c:out value="${teacherleave.utilizedleaves}" /></td>
+									<td class="dataText"><c:out value="${teacherleave.remainingleaves}" /></td>
+								</tr>
+							</c:forEach>
+							<c:if test="${empty teacherleavedetailslist}">
+								<tr>
+									<td class="dataText" colspan="4">No leaves assigned</td>
+								</tr>
+							</c:if>
+						</tbody>
+					</table>
 					<table width="100%" border="0" align="center" cellpadding="0"
 						cellspacing="0" id="table1" style="display: block">
 
@@ -531,12 +564,17 @@ for(Cookie cookie : cookies){
 
 						</tr>						
 						
+						<table width="50%">
+							<tr>
+								<td class="headerTD">Apply Leave</td>
+							</tr>
+						</table>
 						<TABLE id="dataTable" width="50%" border="1" >
                 <thead>
                     <tr >
+                    	<td class="headerText">Leave Type</td>
                         <td class="headerText">From Date</td>
                         <td class="headerText">To Date</td>
-                        <td class="headerText">Leave Type</td>
                         <td class="headerText">Reason</td>                       
                     </tr>
                 </thead>
