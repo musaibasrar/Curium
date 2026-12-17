@@ -199,7 +199,7 @@ public class FeesActionAdapter {
 		String classname = request.getParameter("classstudying");
     	String yearofAdmission = request.getParameter("yearofadmission");
     	String studentType = request.getParameter("studenttype");
-    	FeescategoryResponseDto feescategoryResponseDto = feesService.getFeeCategoryHeadWise(classname,yearofAdmission,studentType,httpSession.getAttribute(CURRENTACADEMICYEAR).toString(),httpSession.getAttribute(BRANCHID).toString());
+    	FeescategoryResponseDto feescategoryResponseDto = feesService.getFeeCategoryHeadWise(classname,yearofAdmission,httpSession.getAttribute(CURRENTACADEMICYEAR).toString(),studentType,httpSession.getAttribute(BRANCHID).toString());
     	httpSession.setAttribute("feescategory", feescategoryResponseDto.getFeescategory());
     	httpSession.setAttribute("feesduesearchyear", feescategoryResponseDto.getFeesDueSearchYear());
     	httpSession.setAttribute("feesduesearchclass", feescategoryResponseDto.getFeesDueSearchClass());
@@ -298,6 +298,34 @@ public class FeesActionAdapter {
 			}
 		
 			feesService.applyConcessionBulk(concessionDtoList,httpSession.getAttribute(CURRENTACADEMICYEAR).toString(),httpSession.getAttribute(BRANCHID).toString(),httpSession.getAttribute(USERID).toString());
+	}
+
+	public void filterFeesCategoryByClass() {
+		String[] classNames = request.getParameterValues("classsearch");
+		String academicYear = request.getParameter("academicyear");
+		FeescategoryResponseDto feescategoryResponseDto = feesService.filterFeesCategoryByClass(
+				httpSession.getAttribute(BRANCHID).toString(),
+				httpSession.getAttribute(CURRENTACADEMICYEAR).toString(), classNames, academicYear);
+		httpSession.setAttribute("feescategory", feescategoryResponseDto.getFeescategory());
+		request.setAttribute("selectedClassList", classNames);
+		request.setAttribute("selectedacademicyear", academicYear);
+	}
+
+	public void cloneFeesCategory() {
+		String[] selectedIds = request.getParameterValues("cloneidfeescategory");
+		Map<String, String> amounts = new HashMap<>();
+		Map<String, String> installments = new HashMap<>();
+		if (selectedIds != null) {
+			for (String id : selectedIds) {
+				amounts.put(id, request.getParameter("cloneamount_" + id));
+				installments.put(id, request.getParameter("cloneinstallments_" + id));
+			}
+		}
+		ResultResponse resultResponse = feesService.cloneFeesCategory(selectedIds, amounts, installments,
+				request.getParameter("clonetoyear"), httpSession.getAttribute(BRANCHID).toString(),
+				httpSession.getAttribute(CURRENTACADEMICYEAR).toString(), httpSession.getAttribute(USERID).toString(),
+				request.getParameter("academicyear"));
+		request.setAttribute("clonemessage", resultResponse.getMessage());
 	}
 	
 }
