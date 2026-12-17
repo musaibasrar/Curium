@@ -77,14 +77,14 @@ body {
 .dataText {
     font-family: Tahoma, sans-serif;
     color: black;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: normal;
     text-align: center;
 }
 
 .headerText {
     font-family: Tahoma, sans-serif;
-    font-size: 12px;
+    font-size: 14px;
     color: black;
     font-weight: normal;
     height: 22px;
@@ -134,6 +134,19 @@ hr {
         padding: 0;
     }
 }
+
+* {
+    box-sizing: border-box;
+}
+
+.copy-label {
+    display: block;
+    text-align: center;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+
 </style>
 </head>
 
@@ -142,7 +155,8 @@ hr {
     <div class="a4-page">
 
         <!-- ================= RECEIPT 1 (TOP HALF) ================= -->
-        <div class="receipt-half top-half">
+			<div class="receipt-half top-half">
+			<label class="copy-label">School Copy</label>
             <div class="receipt-box">
                 <!-- Header & Student Info -->
                 <div class="top-section">
@@ -219,28 +233,39 @@ hr {
                             </td>
                         </tr>
                         <tr><td colspan="3"><hr></td></tr>
-                        <tr>
+                      <%--  <tr>
                             <td class="headerText">Total Fees: Rs. ${totalfees}</td>
                             <td class="headerText">Total fees paid: Rs. ${sumoffees}</td>
                             <td class="headerText">Total fees Due: Rs. ${dueamount}</td>
-                        </tr>
+                        </tr> --%>
                         <tr><td colspan="3"><hr></td></tr>
                     </table>
 
                     <table width="100%" border="0">
-                        <tr style="font-size: 10px;">
+                        <tr style="font-size: 12px;">
                             <td align="left" style="padding-left: 20px;">In Words: <label style="text-transform: capitalize;">Rupees <c:out value="${grandTotal}" /><c:out value="${duplicate}" /></label></td>
                         </tr>
-                        <tr style="font-size: 10px;">
+                        <tr style="font-size: 12px;">
                             <td align="left" style="padding-left: 20px;">Note: Fees once deposited will not be refunded under any Circumstances</td>
                         </tr>
                     </table>
 
                     <table width="100%" border="0" style="margin-top: 6px;">
-                        <tr style="font-size: 10px;">
+                        <tr style="font-size: 12px;">
                             <td align="left" style="padding-left: 20px;">
                                 Payment Mode:&nbsp;${receiptinfo.paymenttype}<br><br>
-                                Cashier Name: <label style="text-transform: capitalize;">${username}&nbsp;&nbsp;&nbsp;</label>
+                                Cashier Name: <label style="text-transform: capitalize;">
+                                 <c:choose>
+								    <c:when test="${username == 'imran'}">
+								        Mohammed Imran Ahmed
+								    </c:when>
+								    <c:when test="${username == 'misbah'}">
+								        MD Misbahuddin Inamdar
+								    </c:when>
+								    <c:otherwise>
+								        ${username}
+								    </c:otherwise>
+								</c:choose>&nbsp;&nbsp;&nbsp;</label>
                                 Date&nbsp;:&nbsp;${receiptdate}
                             </td>
                             <td>Received with thanks,<br><br>Cashier/Accountant</td>
@@ -251,7 +276,8 @@ hr {
         </div>
 
         <!-- ================= RECEIPT 2 (BOTTOM HALF) ================= -->
-        <div class="receipt-half bottom-half">
+			<div class="receipt-half bottom-half">
+            <label class="copy-label">Student Copy</label>
             <div class="receipt-box">
                 <!-- Header & Student Info -->
                 <div class="top-section">
@@ -328,28 +354,40 @@ hr {
                             </td>
                         </tr>
                         <tr><td colspan="3"><hr></td></tr>
-                        <tr>
+                       <%--  <tr>
                             <td class="headerText">Total Fees: Rs. ${totalfees}</td>
                             <td class="headerText">Total fees paid: Rs. ${sumoffees}</td>
                             <td class="headerText">Total fees Due: Rs. ${dueamount}</td>
-                        </tr>
+                        </tr> --%>
                         <tr><td colspan="3"><hr></td></tr>
                     </table>
 
                     <table width="100%" border="0">
-                        <tr style="font-size: 10px;">
+                        <tr style="font-size: 12px;">
                             <td align="left" style="padding-left: 20px;">In Words: <label style="text-transform: capitalize;">Rupees <c:out value="${grandTotal}" /><c:out value="${duplicate}" /></label></td>
                         </tr>
-                        <tr style="font-size: 10px;">
+                        <tr style="font-size: 12px;">
                             <td align="left" style="padding-left: 20px;">Note: Fees once deposited will not be refunded under any Circumstances</td>
                         </tr>
                     </table>
 
                     <table width="100%" border="0" style="margin-top: 6px;">
-                        <tr style="font-size: 10px;">
+                        <tr style="font-size: 12px;">
                             <td align="left" style="padding-left: 20px;">
                                 Payment Mode:&nbsp;${receiptinfo.paymenttype}<br><br>
-                                Cashier Name: <label style="text-transform: capitalize;">${username}&nbsp;&nbsp;&nbsp;</label>
+                                Cashier Name: <label style="text-transform: capitalize;">
+                                <c:choose>
+								    <c:when test="${username == 'imran'}">
+								        Mohammed Imran Ahmed
+								    </c:when>
+								    <c:when test="${username == 'misbah'}">
+								        MD Misbahuddin Inamdar
+								    </c:when>
+								    <c:otherwise>
+								        ${username}
+								    </c:otherwise>
+								</c:choose>
+&nbsp;&nbsp;&nbsp;</label>
                                 Date&nbsp;:&nbsp;${receiptdate}
                             </td>
                             <td>Received with thanks,<br><br>Cashier/Accountant</td>
