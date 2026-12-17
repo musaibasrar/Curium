@@ -1903,10 +1903,11 @@ public void markDailyAttendanceJobStaff() {
 		
 }
 
-	public StudentAttendanceMonthlyResponseDto attendanceSummaryReport(StudentAttendanceDetailsDto dto, String branchId) {
-
-		StudentAttendanceMonthlyResponseDto result = StudentAttendanceMonthlyResponseDto.builder().success(false).build();
-		String date = DateUtil.dateFromatConversionSlash(dto.getDateOfAttendance());
+	public ResultResponse attendanceSummaryReport(String branchId, String attendanceDate) {
+		
+		ResultResponse result = ResultResponse.builder().build();
+		String date = DateUtil.dateFromatConversionSlash(attendanceDate);
+		Map<String, String> resultMap = new LinkedHashMap<String, String>();
 		int present = 0;
 		int absent = 0;
 		int totalNoofStudents = 0;
@@ -1922,13 +1923,13 @@ public void markDailyAttendanceJobStaff() {
 				absent = absent + 1;
 			}
 		}
-		result.setTotalPresent(present);
-		result.setTotalAbsent(absent);
-		result.setTotalNoOfStudents(totalNoofStudents);
-		result.setAttendanceDate(dto.getDateOfAttendance());
+		resultMap.put("present", Integer.toString(present));
+		resultMap.put("absent", Integer.toString(absent));
+		resultMap.put("totalnoofstudents", Integer.toString(totalNoofStudents));
+		resultMap.put("attendancedate", attendanceDate);
 		List<Classsec> classsecList = new StandardDetailsDAO().viewClasses(Integer.parseInt(branchId));
 	    List<Classsec> secList = new ArrayList<Classsec>();
-	    Map<String,String> studentAttendanceMap = new HashMap<String, String>();
+	    //Map<String,String> studentAttendanceMap = new HashMap<String, String>();
 		
 	    for(Classsec classdetail : classsecList) {
 	    	String classDetails =classdetail.getClassdetails(); 
@@ -1949,6 +1950,7 @@ public void markDailyAttendanceJobStaff() {
 	    	for (Classsec classsec : classsecList) {
 	    		int presentClass = 0;
 				int absentClass = 0;
+				int totalNoofStudentsClass = 0;
 				boolean classAttendancePushed = false;
 				if(!classsec.getClassdetails().equalsIgnoreCase("")) {
 					
@@ -1969,10 +1971,10 @@ public void markDailyAttendanceJobStaff() {
 							absentClass = absentClass + 1;
 						}
 					}
-					
+					totalNoofStudentsClass = studentList.size();
 					if(presentClass!=0 || absentClass!=0) {
 						//studentAttendanceMap.put(classStudying, attendanceStatus);
-						classSecAttendance[attendanceValue] = ""+classsec.getClassdetails()+" "+section.getSection()+"/"+presentClass+"/"+absentClass+"";
+						classSecAttendance[attendanceValue] = ""+classsec.getClassdetails()+" "+section.getSection()+"/"+totalNoofStudentsClass+"/"+presentClass+"/"+absentClass+"";
 						String printClass=classsec.getClassdetails();
 						String printSection=section.getSection();
 						System.out.println("class = "+printClass+" Section ="+printSection+" present Student = "+presentClass+"Absent = "+absentClass);
@@ -2000,9 +2002,9 @@ public void markDailyAttendanceJobStaff() {
 							absentClass = absentClass + 1;
 						}
 					}
-					
+					totalNoofStudentsClass = studentList.size();
 					  if(presentClass!=0 || absentClass!=0) { 
-						  classSecAttendance[attendanceValue] = ""+classsec.getClassdetails()+"/"+presentClass+"/ "+absentClass+"";
+						  classSecAttendance[attendanceValue] = ""+classsec.getClassdetails()+"/"+totalNoofStudentsClass+"/"+presentClass+"/ "+absentClass+"";
 					  	attendanceValue++;
 					  	presentClass=0;
 						absentClass=0;
@@ -2013,7 +2015,8 @@ public void markDailyAttendanceJobStaff() {
 	}
 	    	
 	    	List<String> classSecAttendanceList = Arrays.asList(classSecAttendance);
-	    	result.setClassSecAttendanceList(classSecAttendanceList);
+	    	result.setResultMap(resultMap);
+	    	result.setResultList(classSecAttendanceList);
 			if(!classSecAttendanceList.isEmpty()){
 				result.setSuccess(true);
 				return result;
