@@ -13,18 +13,18 @@
         <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Dash Board</title>
-        <script src="/hwfschools/js/Chart.min.js"></script>
-         <link rel="stylesheet" href="/hwfschools/css/bootstrap.min.css">
-        <script src="/hwfschools/js/jquery.min.js"></script>
-        <script src="/hwfschools/js/bootstrap.min.js"></script>
-        <script src="/hwfschools/js/popper.min.js"></script>
+        <script src="/nationaleducationsociety/js/Chart.min.js"></script>
+         <link rel="stylesheet" href="/nationaleducationsociety/css/bootstrap.min.css">
+        <script src="/nationaleducationsociety/js/jquery.min.js"></script>
+        <script src="/nationaleducationsociety/js/bootstrap.min.js"></script>
+        <script src="/nationaleducationsociety/js/popper.min.js"></script>
     </head>
     
 	<style type="text/css">
 
 		@font-face {
 		  font-family: "IBMPlexSans";
-  		  src: url("/hwfschools/fonts/IBMPlexSans-Regular.ttf");
+  		  src: url("/nationaleducationsociety/fonts/IBMPlexSans-Regular.ttf");
 		}
 
 		#rcorners1 {
@@ -67,7 +67,7 @@
 //allow access only if session exists
 String user = null;
 if(session.getAttribute("userAuth") == null){
-	response.sendRedirect("/hwfschools/UserProcess/sessionTimeOut");
+	response.sendRedirect("/nationaleducationsociety/UserProcess/sessionTimeOut");
 }else user = (String) session.getAttribute("userAuth");
 String userName = null;
 String sessionID = null;
@@ -93,7 +93,7 @@ for(Cookie cookie : cookies){
 	</div> -->
 	
 	<div class="row" style="padding-left: 150px;">
-						<h2><img border="0" style="vertical-align: text-bottom;height: 80px;width: 80px;" alt="ideoholic" src="/hwfschools/images/hwfschools.png"></h2>
+						<h2><img border="0" style="vertical-align: text-bottom;height: 80px;width: 80px;" alt="ideoholic" src="/nationaleducationsociety/images/nationaleducationsociety.png"></h2>
 	</div>
 	
 	<div class="row" style="padding-left: 35px;">
@@ -107,13 +107,13 @@ for(Cookie cookie : cookies){
         					 <c:choose>
                                 <c:when test="${todaysAttendance eq 'P'}">
                                     <a target="mainFrame" style="color:#01739d;font-size:24px;"> <img
-									src="/hwfschools/images/studentattendance.svg" width="40" height="40"
+									src="/nationaleducationsociety/images/studentattendance.svg" width="40" height="40"
 									alt="Student Profile" style="vertical-align: bottom;" />Today's Attendance:${todaysAttendance}
 									</a>
                                 </c:when>
                                 <c:otherwise>
                                     <a target="mainFrame" style="color:#be2900;font-size:24px;"> <img
-									src="/hwfschools/images/studentabsent.svg" width="40" height="40"
+									src="/nationaleducationsociety/images/studentabsent.svg" width="40" height="40"
 									alt="Student Profile" style="vertical-align: bottom;" />Today's Attendance:${todaysAttendance}
 									</a>
                                 </c:otherwise>
@@ -133,8 +133,8 @@ for(Cookie cookie : cookies){
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size:34px;"
-								href="/hwfschools/StudentProcess/ViewDetailsbyexternalid?id=${username}&urlbranchid=${branchid}"> <img
-									src="/hwfschools/images/studentprofile.svg" width="50" height="50"
+								href="/nationaleducationsociety/StudentProcess/ViewDetailsbyexternalid?id=${username}&urlbranchid=${branchid}"> <img
+									src="/nationaleducationsociety/images/studentprofile.svg" width="50" height="50"
 									alt="Student Profile" style="vertical-align: bottom;" />Student Profile
 							</a>
         					</td>
@@ -153,8 +153,8 @@ for(Cookie cookie : cookies){
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size: 34px;"
-								href="/hwfschools/DiaryProcess/viewDiaryStudentParent?id=${username}&urlbranchid=${branchid}"> <img
-									src="/hwfschools/images/diary.svg" width="50" height="50"
+								href="/nationaleducationsociety/DiaryProcess/viewDiaryStudentParent?id=${username}&urlbranchid=${branchid}"> <img
+									src="/nationaleducationsociety/images/diary.svg" width="50" height="50"
 									alt="Student Profile" style="vertical-align: bottom;" />Class Diary
 							</a>
         					</td>
@@ -172,8 +172,8 @@ for(Cookie cookie : cookies){
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size:34px;"
-								href="/hwfschools/StudentProcess/ViewFeesDetailsbyexternalid?id=${username}&urlbranchid=${branchid}"> <img
-									src="/hwfschools/images/fees.svg" width="50" height="50"
+								href="/nationaleducationsociety/StudentProcess/ViewFeesDetailsbyexternalid?id=${username}&urlbranchid=${branchid}"> <img
+									src="/nationaleducationsociety/images/fees.svg" width="50" height="50"
 									alt="Student Profile" style="vertical-align: bottom;" />Fees
 							</a>
         					</td>
@@ -191,8 +191,8 @@ for(Cookie cookie : cookies){
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size:34px;"
-								href="/hwfschools/MarksDetailsProcess/generateReportParent?id=${username}"> <img
-									src="/hwfschools/images/progressreport.svg" width="50" height="50"
+								href="/nationaleducationsociety/MarksDetailsProcess/generateReportParent?id=${username}"> <img
+									src="/nationaleducationsociety/images/progressreport.svg" width="50" height="50"
 									alt="Student Profile" style="vertical-align: bottom;" />Progress Report
 							</a>
         					</td>
@@ -209,8 +209,8 @@ for(Cookie cookie : cookies){
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size:34px;"
-								href="/hwfschools/StudentDiaryProcess/viewDiaryStudentParent?id=${username}&urlbranchid=${branchid}"> <img
-									src="/hwfschools/images/logbook.svg" width="50" height="50"
+								href="/nationaleducationsociety/StudentDiaryProcess/viewDiaryStudentParent?id=${username}&urlbranchid=${branchid}"> <img
+									src="/nationaleducationsociety/images/logbook.svg" width="50" height="50"
 									alt="Logbook" style="vertical-align: bottom;" />Logbook
 							</a>
         					</td>
@@ -227,8 +227,8 @@ for(Cookie cookie : cookies){
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size:34px;"
-								href="/hwfschools/EventProcess/viewCalendar"> <img
-									src="/hwfschools/images/viewcalendar.png" width="50" height="50"
+								href="/nationaleducationsociety/EventProcess/viewCalendar"> <img
+									src="/nationaleducationsociety/images/viewcalendar.png" width="50" height="50"
 									alt="calendar" style="vertical-align: bottom;" />Calendar
 							</a>
         					</td>
@@ -246,9 +246,9 @@ for(Cookie cookie : cookies){
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size: 34px;"
-								href="/hwfschools/changePassword?id=${username}&urlbranchid=${branchid}">  <img
-									src="/hwfschools/images/changepasswordlogo.png" width="50" height="50"
-									alt="Student Profile" style="vertical-align: bottom;" />Change Pwd
+								href="/nationaleducationsociety/changePassword?id=${username}&urlbranchid=${branchid}">  <img
+									src="/nationaleducationsociety/images/changepasswordlogo.png" width="50" height="50"
+									alt="Change Password" style="vertical-align: bottom;" />Change Pwd
 							</a>
         					</td>
         				</tr>
@@ -266,8 +266,8 @@ for(Cookie cookie : cookies){
         				<tr>
         					<td style="padding-left:10px;padding-top:1px;">
         					<a target="mainFrame" style="color:#ffffff;font-size: 34px;"
-								href="/hwfschools/AttendanceProcess/viewAttendanceParent?id=${username}&urlbranchid=${branchid}"> <img
-									src="/hwfschools/images/attendance.png" width="50" height="50"
+								href="/nationaleducationsociety/AttendanceProcess/viewAttendanceParent?id=${username}&urlbranchid=${branchid}"> <img
+									src="/nationaleducationsociety/images/attendance.png" width="50" height="50"
 									alt="Student Profile" style="vertical-align: bottom;" /> Attendance
 							</a>
         					</td>
