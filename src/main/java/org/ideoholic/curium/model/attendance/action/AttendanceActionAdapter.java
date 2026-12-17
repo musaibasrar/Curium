@@ -387,7 +387,12 @@ public class AttendanceActionAdapter {
 	public boolean attendanceSummaryReport() {
         AttendanceService attendanceService = new AttendanceService(request, response);
         ResultResponse resultResponse = attendanceService.attendanceSummaryReport(httpSession.getAttribute(BRANCHID).toString(),request.getParameter("attendancedate").toString());
+        Map<String, String> summaryMap = resultResponse.getResultMap();
         request.setAttribute("studentAttendanceMap", resultResponse.getResultList());
+    	request.setAttribute("present", summaryMap.get(summaryMap.keySet().stream().filter(key -> key.equals("present")).findFirst().orElse("present")));
+		request.setAttribute("absent", summaryMap.get(summaryMap.keySet().stream().filter(key -> key.equals("absent")).findFirst().orElse("absent")));
+		request.setAttribute("totalnoofstudents", summaryMap.get(summaryMap.keySet().stream().filter(key -> key.equals("totalnoofstudents")).findFirst().orElse("totalnoofstudents")));
+		request.setAttribute("attendancedate", summaryMap.get(summaryMap.keySet().stream().filter(key -> key.equals("attendancedate")).findFirst().orElse("attendancedate")));
 
         return resultResponse.isSuccess();
     }
