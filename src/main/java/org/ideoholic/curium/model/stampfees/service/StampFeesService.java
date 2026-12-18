@@ -74,11 +74,11 @@ public class StampFeesService {
 			querySub = " parents.student.name like '%" + studentname + "%' AND parents.student.branchid="+Integer.parseInt(branchId);
 		}else {
 		
-		String studentType = searchStudentDto.getStudentType();
-		if (studentType == null) {
-			studentType = "";
-		}
-		switch (studentType) {
+			String studentType = searchStudentDto.getStudentType();
+			if (studentType == null) {
+				studentType = "";
+			}
+			switch (studentType) {
 		case "Active":
 			if (!classStudying.equalsIgnoreCase("")) {
 				querySub = " (parents.student.classstudying like '"
