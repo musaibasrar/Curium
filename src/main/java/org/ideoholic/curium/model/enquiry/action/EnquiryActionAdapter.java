@@ -4,7 +4,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import org.ideoholic.curium.model.enquiry.dto.AdmissionEnquiryDto;
-import org.ideoholic.curium.model.enquiry.dto.AdmissionEnquiryResponseDto;
+import org.ideoholic.curium.model.enquiry.dto.AdmissionEnquiryDto;
 import org.ideoholic.curium.model.enquiry.dto.CertificateDto;
 import org.ideoholic.curium.model.enquiry.dto.CertificateResponseDto;
 import org.ideoholic.curium.model.enquiry.service.EnquiryService;
@@ -78,7 +78,7 @@ public class EnquiryActionAdapter {
 		admissionEnquiryDto.setBranchId(DataUtil.parseInt(branchId));
 		admissionEnquiryDto.setUserId(userId);
 
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = enquiryService.saveEnquiryForm(admissionEnquiryDto);
+		AdmissionEnquiryDto admissionEnquiryResponseDto = enquiryService.saveEnquiryForm(admissionEnquiryDto);
 
 		request.setAttribute("name", admissionEnquiryResponseDto.getName());
 		request.setAttribute("gender", admissionEnquiryResponseDto.getGender());
@@ -107,15 +107,15 @@ public class EnquiryActionAdapter {
 
 	public void getStudentLastEnquiry() {
 
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = enquiryService
+		AdmissionEnquiryDto admissionEnquiryResponseDto = enquiryService
 				.getStudentLastEnquiry(DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.BRANCHID));
-		request.setAttribute("admissionEnquiry", admissionEnquiryResponseDto.getAdmissionEnquiry());
+		request.setAttribute("admissionEnquiry", admissionEnquiryResponseDto);
 
 	}
 
 	public void viewEnquiry() {
 
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = enquiryService
+		AdmissionEnquiryDto admissionEnquiryResponseDto = enquiryService
 				.viewEnquiry(DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.BRANCHID));
 		request.setAttribute("admissionEnquiryList", admissionEnquiryResponseDto.getAdmissionEnquiryList());
 
@@ -125,8 +125,8 @@ public class EnquiryActionAdapter {
 
 		AdmissionEnquiryDto admissionEnquiryDto = new AdmissionEnquiryDto();
 		admissionEnquiryDto.setId(Integer.parseInt(request.getParameter("id")));
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = enquiryService.getStudentEnquiry(admissionEnquiryDto);
-		request.setAttribute("admissionEnquiry", admissionEnquiryResponseDto.getAdmissionEnquiry());
+		AdmissionEnquiryDto admissionEnquiryResponseDto = enquiryService.getStudentEnquiry(admissionEnquiryDto);
+		request.setAttribute("admissionEnquiry", admissionEnquiryResponseDto);
 
 	}
 
@@ -160,15 +160,14 @@ public class EnquiryActionAdapter {
 		admissionEnquiryDto.setMobileno(request.getParameter("contactno"));
 		admissionEnquiryDto.setBranchId(DataUtil.parseInt(request.getParameter("branchid")));
 		admissionEnquiryDto.setUserId(userId);
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = enquiryService.updateEnquiry(admissionEnquiryDto);
+		AdmissionEnquiryDto admissionEnquiryResponseDto = enquiryService.updateEnquiry(admissionEnquiryDto);
 		return admissionEnquiryResponseDto.isSuccess();
 	}
 
 	public void deleteEnquiry() {
 		AdmissionEnquiryDto admissionEnquiryDto = new AdmissionEnquiryDto();
 		admissionEnquiryDto.setEnquiryIds(request.getParameterValues("id"));
-		enquiryService.deleteEnquiry(admissionEnquiryDto);
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = enquiryService.deleteEnquiry(admissionEnquiryDto);
+		AdmissionEnquiryDto admissionEnquiryResponseDto = enquiryService.deleteEnquiry(admissionEnquiryDto);
 
 		request.setAttribute("deletesuccess", admissionEnquiryResponseDto.isSuccess());
 

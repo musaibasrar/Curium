@@ -6,7 +6,8 @@ import java.util.List;
 import org.ideoholic.curium.model.enquiry.dao.EnquiryDAO;
 import org.ideoholic.curium.model.enquiry.dto.AdmissionEnquiry;
 import org.ideoholic.curium.model.enquiry.dto.AdmissionEnquiryDto;
-import org.ideoholic.curium.model.enquiry.dto.AdmissionEnquiryResponseDto;
+import org.ideoholic.curium.model.enquiry.dto.AdmissionEnquiryMapper;
+import org.ideoholic.curium.model.enquiry.dto.AdmissionEnquiryDto;
 import org.ideoholic.curium.model.enquiry.dto.CertificateDto;
 import org.ideoholic.curium.model.enquiry.dto.CertificateResponseDto;
 import org.ideoholic.curium.model.enquiry.dto.Enquiry;
@@ -48,33 +49,10 @@ public class EnquiryService {
 		return certificateResponseDto;
 	}
 
-	public AdmissionEnquiryResponseDto saveEnquiryForm(AdmissionEnquiryDto admissionEnquiryDto) {
+	public AdmissionEnquiryDto saveEnquiryForm(AdmissionEnquiryDto admissionEnquiryDto) {
 		
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = new AdmissionEnquiryResponseDto();
-		AdmissionEnquiry admissionEnquiry = new AdmissionEnquiry();
-		admissionEnquiry.setName(admissionEnquiryDto.getName());
-	    admissionEnquiry.setGender(admissionEnquiryDto.getGender());
-	    admissionEnquiry.setCaste(admissionEnquiryDto.getCaste());
-	    admissionEnquiry.setPlaceOfBirth(admissionEnquiryDto.getPlaceOfBirth());
-	    admissionEnquiry.setSurName(admissionEnquiryDto.getSurName());
-	    admissionEnquiry.setPreviousClassPassed(admissionEnquiryDto.getPreviousClassPassed());
-	    admissionEnquiry.setPreviousSchoolName(admissionEnquiryDto.getPreviousSchoolName());
-	    admissionEnquiry.setReligion(admissionEnquiryDto.getReligion());
-	    admissionEnquiry.setFathername(admissionEnquiryDto.getFathername());
-	    admissionEnquiry.setFatherQualification(admissionEnquiryDto.getFatherQualification());
-	    admissionEnquiry.setMothername(admissionEnquiryDto.getMothername());
-	    admissionEnquiry.setMotherQualification(admissionEnquiryDto.getMotherQualification());
-	    admissionEnquiry.setAdmissionclass(admissionEnquiryDto.getAdmissionclass());
-	    admissionEnquiry.setBrothereducation(admissionEnquiryDto.getBrothereducation());
-	    admissionEnquiry.setSistereducation(admissionEnquiryDto.getSistereducation());
-	    admissionEnquiry.setOccupation(admissionEnquiryDto.getOccupation());
-	    admissionEnquiry.setDateofbirth(DateUtil.indiandateParser(admissionEnquiryDto.getDateofbirth()));
-	    admissionEnquiry.setAddress(admissionEnquiryDto.getAddress());
-	    admissionEnquiry.setMobileno(admissionEnquiryDto.getMobileno());
-	    admissionEnquiry.setAcademicYear(admissionEnquiryDto.getAcademicYear());
-	    admissionEnquiry.setNotes(admissionEnquiryDto.getNotes());
-	    admissionEnquiry.setBranchId(admissionEnquiryDto.getBranchId());
-	    admissionEnquiry.setUserId(extractIntId(admissionEnquiryDto.getUserId()));
+		AdmissionEnquiryDto admissionEnquiryResponseDto = new AdmissionEnquiryDto();
+		AdmissionEnquiry admissionEnquiry = AdmissionEnquiryMapper.INSTANCE.mapAdmissionEnquiry(admissionEnquiryDto);
 	    
 	    boolean result = enquiryDAO.add(admissionEnquiry);
 	    
@@ -106,61 +84,41 @@ public class EnquiryService {
 	}
 
 
-	public AdmissionEnquiryResponseDto getStudentLastEnquiry(String branchId) {
+	public AdmissionEnquiryDto getStudentLastEnquiry(String branchId) {
         
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = new AdmissionEnquiryResponseDto();
 		AdmissionEnquiry admissionEnquiry = enquiryDAO.getStudentLastEnquiry(Integer.parseInt(branchId.toString()));
-		admissionEnquiryResponseDto.setAdmissionEnquiry(admissionEnquiry);
+		AdmissionEnquiryDto admissionEnquiryResponseDto = AdmissionEnquiryMapper.INSTANCE.mapAdmissionEnquiryDto(admissionEnquiry);
+
 		return admissionEnquiryResponseDto;
 	}
 
 
-	public AdmissionEnquiryResponseDto viewEnquiry(String branchId) {
+	public AdmissionEnquiryDto viewEnquiry(String branchId) {
   
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = new AdmissionEnquiryResponseDto();
+		AdmissionEnquiryDto admissionEnquiryResponseDto = new AdmissionEnquiryDto();
 		List<AdmissionEnquiry> admissionEnquiryList = enquiryDAO.viewEnquiryList(Integer.parseInt(branchId.toString()));
 		admissionEnquiryResponseDto.setAdmissionEnquiryList(admissionEnquiryList);
 		return admissionEnquiryResponseDto;
 	}
 
 
-	public AdmissionEnquiryResponseDto getStudentEnquiry(AdmissionEnquiryDto admissionEnquiryDto) {
+	public AdmissionEnquiryDto getStudentEnquiry(AdmissionEnquiryDto admissionEnquiryDto) {
 
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = new AdmissionEnquiryResponseDto();
 		int id= admissionEnquiryDto.getId();
 		AdmissionEnquiry admissionEnquiry = enquiryDAO.getStudentEnquiry(id);
-		admissionEnquiryResponseDto.setAdmissionEnquiry(admissionEnquiry);
+
+		AdmissionEnquiryDto admissionEnquiryResponseDto = AdmissionEnquiryMapper.INSTANCE.mapAdmissionEnquiryDto(admissionEnquiry);
 		return admissionEnquiryResponseDto;
 	}
 
 
-	public AdmissionEnquiryResponseDto updateEnquiry(AdmissionEnquiryDto admissionEnquiryDto) {
+	public AdmissionEnquiryDto updateEnquiry(AdmissionEnquiryDto admissionEnquiryDto) {
 		
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = new AdmissionEnquiryResponseDto();
+		AdmissionEnquiryDto admissionEnquiryResponseDto = new AdmissionEnquiryDto();
 		AdmissionEnquiry admissionEnquiry = enquiryDAO.getStudentEnquiry(admissionEnquiryDto.getId());
-		admissionEnquiry.setId(admissionEnquiryDto.getId());
-		admissionEnquiry.setName(admissionEnquiryDto.getName());
-	    admissionEnquiry.setGender(admissionEnquiryDto.getGender());
-	    admissionEnquiry.setCaste(admissionEnquiryDto.getCaste());
-	    admissionEnquiry.setPlaceOfBirth(admissionEnquiryDto.getPlaceOfBirth());
-	    admissionEnquiry.setSurName(admissionEnquiryDto.getSurName());
-	    admissionEnquiry.setPreviousClassPassed(admissionEnquiryDto.getPreviousClassPassed());
-	    admissionEnquiry.setPreviousSchoolName(admissionEnquiryDto.getPreviousSchoolName());
-	    admissionEnquiry.setReligion(admissionEnquiryDto.getReligion());
-	    admissionEnquiry.setFathername(admissionEnquiryDto.getFathername());
-	    admissionEnquiry.setFatherQualification(admissionEnquiryDto.getFatherQualification());
-	    admissionEnquiry.setMothername(admissionEnquiryDto.getMothername());
-	    admissionEnquiry.setMotherQualification(admissionEnquiryDto.getMotherQualification());
-	    admissionEnquiry.setAdmissionclass(admissionEnquiryDto.getAdmissionclass());
-	    admissionEnquiry.setBrothereducation(admissionEnquiryDto.getBrothereducation());
-	    admissionEnquiry.setSistereducation(admissionEnquiryDto.getSistereducation());
-	    admissionEnquiry.setOccupation(admissionEnquiryDto.getOccupation());
-	    admissionEnquiry.setDateofbirth(DateUtil.indiandateParser(admissionEnquiryDto.getDateofbirth()));
-	    admissionEnquiry.setAddress(admissionEnquiryDto.getAddress());
-	    admissionEnquiry.setMobileno(admissionEnquiryDto.getMobileno());
-	    admissionEnquiry.setAcademicYear(admissionEnquiryDto.getAcademicYear());
-	    admissionEnquiry.setNotes(admissionEnquiryDto.getNotes());
-	    admissionEnquiry.setBranchId(admissionEnquiryDto.getBranchId());
+
+		admissionEnquiry = AdmissionEnquiryMapper.INSTANCE.mapAdmissionEnquiry(admissionEnquiryDto);
+		
 	    Integer branchId = admissionEnquiryDto.getBranchId();
 	    if(branchId != null && !branchId.equals(0)) {
 	    	admissionEnquiry.setBranchId(branchId);
@@ -174,9 +132,9 @@ public class EnquiryService {
 	}
 
 
-	public AdmissionEnquiryResponseDto deleteEnquiry(AdmissionEnquiryDto admissionEnquiryDto) {
+	public AdmissionEnquiryDto deleteEnquiry(AdmissionEnquiryDto admissionEnquiryDto) {
 
-		AdmissionEnquiryResponseDto admissionEnquiryResponseDto = new AdmissionEnquiryResponseDto();
+		AdmissionEnquiryDto admissionEnquiryResponseDto = new AdmissionEnquiryDto();
 		String[] enquiryIds = admissionEnquiryDto.getEnquiryIds();
 		if (enquiryIds != null) {
 			List<Integer> ids = new ArrayList<>();

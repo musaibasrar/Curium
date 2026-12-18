@@ -1,5 +1,7 @@
 package org.ideoholic.curium.model.enquiry.dto;
 
+import java.util.List;
+
 import lombok.Data;
 
 @Data
@@ -27,7 +29,10 @@ public class AdmissionEnquiryDto {
 	private String address;
 	private String mobileno;
 	private String notes;
+	private List<AdmissionEnquiry> admissionEnquiryList;
 	private String[] enquiryIds;
-    private int branchId;
     private String userId;
+	private int branchId;
+	private boolean success;
+
 }
