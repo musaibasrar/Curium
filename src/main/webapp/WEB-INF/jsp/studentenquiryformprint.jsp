@@ -321,7 +321,7 @@
 						</tr>
 						<tr>
 							<td class="alignLeft">Date of Birth</td>
-							<td><fmt:formatDate value="${admissionEnquiry.dateofbirth}" pattern="dd/MM/yyyy"/></td>
+							<td><c:out value="${admissionEnquiry.dateofbirth}"/></td>
 							<td class="alignLeft" style="padding-left: 20px;">Caste</td>
 							<td>${admissionEnquiry.caste}</td>
 						</tr>
