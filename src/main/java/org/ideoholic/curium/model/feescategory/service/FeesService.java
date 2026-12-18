@@ -679,9 +679,9 @@ public class FeesService {
                     		transactionsApply.setBranchid(Integer.parseInt(branchId));
                     		transactionsApply.setUserid(Integer.parseInt(userId));
                     		
-                    		String updateDrAccountApply="update Accountdetailsbalance set currentbalance=currentbalance+"+grandTotalConcessionApply+" where accountdetailsid="+drAccount;
+                    		String updateDrAccountApply="update Accountdetailsbalance set currentbalance=currentbalance-"+grandTotalConcessionApply+" where accountdetailsid="+drAccount;
 
-                    		String updateCrAccountApply="update Accountdetailsbalance set currentbalance=currentbalance+"+grandTotalConcessionApply+" where accountdetailsid="+crFees;
+                    		String updateCrAccountApply="update Accountdetailsbalance set currentbalance=currentbalance-"+grandTotalConcessionApply+" where accountdetailsid="+crFees;
                     		
                     		updateDrAccountApplyList.add(updateDrAccountApply);
                     		updateCrAccountApplyList.add(updateCrAccountApply);
