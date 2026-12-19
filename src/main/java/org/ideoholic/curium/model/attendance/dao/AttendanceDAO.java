@@ -110,22 +110,18 @@ public class AttendanceDAO {
 
 	@Transactional
 	public boolean deleteWeekOffs(List<Integer> weekOffIds) {
-		try{
-			transaction = session.beginTransaction();
-			Query query = session.createQuery("delete from Weeklyoff as weeklyoff where weeklyoff.wid IN (:weekOffIds)");
-			query.setParameterList("weekOffIds", weekOffIds);
-			query.executeUpdate();
-			transaction.commit();
+		try {
+			// session.createQuery("delete from Weeklyoff as weeklyoff where weeklyoff.wid IN (:weekOffIds)");
+			weeklyoffRepo.deleteAllById(weekOffIds);
 			return true;
-		}catch (Exception e) { transaction.rollback(); logger.error(e);
-			
+		} catch (Exception e) {
+			log.error(e.getMessage(), e);
 			e.printStackTrace();
-		}finally {
-			HibernateUtil.closeSession();
+			TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 		}
-		
 		return false;
 	}
+
 
 	@Transactional
 	public List<Weeklyoff> readListOfWeekOff(String academicYear, int branchId) {

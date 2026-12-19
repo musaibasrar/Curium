@@ -119,7 +119,7 @@ public class HrService {
 		for (String staffId : staff) {
 			int teacherId = Integer.parseInt(staffId);
 			Map<Integer, Leavedetails> existingByType = new HashMap<>();
-			for (Leavedetails existing : new HrDAO().getLeaveAssignments(teacherId, currentAcademicYear, Integer.parseInt(branchId))) {
+			for (Leavedetails existing : hrDao.getLeaveAssignments(teacherId, currentAcademicYear, Integer.parseInt(branchId))) {
 				int typeId = existing.getLeaveTypeMaster().getIdleavetypemaster();
 				existingByType.putIfAbsent(typeId, existing);
 			}
@@ -160,7 +160,7 @@ public class HrService {
 			for (String id : idLeaveDetails) {
 				ids.add(Integer.valueOf(id));
 			}
-			return ResultResponse.builder().success(new HrDAO().deleteAssignedLeaves(ids)).build();
+			return ResultResponse.builder().success(hrDao.deleteAssignedLeaves(ids)).build();
 		}
 		return ResultResponse.builder().build();
 	}
@@ -471,7 +471,7 @@ public class HrService {
 				}
 				
 				Leavedetails assignedLeave = null;
-				for (Leavedetails leaveDetails : new HrDAO().getLeaveAssignments(teacher.getTid(), currentAcademicYear, Integer.parseInt(branchId))) {
+				for (Leavedetails leaveDetails : hrDao.getLeaveAssignments(teacher.getTid(), currentAcademicYear, Integer.parseInt(branchId))) {
 					if(leaveDetails.getLeaveTypeMaster() != null && Integer.valueOf(leaveTypeId).equals(leaveDetails.getLeaveTypeMaster().getIdleavetypemaster())){
 						assignedLeave = leaveDetails;
 						break;
@@ -587,7 +587,7 @@ public class HrService {
 		if(currentAcademicYear!=null && branchId!=null){
 			Teacher teacher = employeeDao.getEmployeeDetails(username);
 			if(teacher != null && teacher.getTid() != null){
-				leaveDetailsList = new HrDAO().getLeaveAssignments(teacher.getTid(), currentAcademicYear, Integer.parseInt(branchId));
+				leaveDetailsList = hrDao.getLeaveAssignments(teacher.getTid(), currentAcademicYear, Integer.parseInt(branchId));
 				setLeaveBalance(leaveDetailsList, teacher.getTid().toString(), currentAcademicYear);
 			}
 		}
@@ -600,7 +600,7 @@ public class HrService {
 		if(leaveDetailsList.isEmpty() || DataUtil.emptyString(teacherId).equalsIgnoreCase("")){
 			return;
 		}
-		List<Leaveapplication> leaveApplications = new HrDAO().getLeaveApplications(Integer.parseInt(teacherId), academicYear);
+		List<Leaveapplication> leaveApplications = hrDao.getLeaveApplications(Integer.parseInt(teacherId), academicYear);
 		for (Leavedetails leaveDetails : leaveDetailsList) {
 			if(leaveDetails.getLeaveTypeMaster() == null || leaveDetails.getNumberofleaves() == null){
 				continue;
@@ -625,7 +625,7 @@ public class HrService {
 			result.setMessage("End Date should not be earlier than Start Date");
 		}else{
 			String yearFilter = DataUtil.emptyString(academicYear).equalsIgnoreCase("") ? null : academicYear;
-			listLeaveApplication = new HrDAO().leaveApprovals(yearFilter, fromDateFilter, toDateFilter, Integer.parseInt(branchId));
+			listLeaveApplication = hrDao.leaveApprovals(yearFilter, fromDateFilter, toDateFilter, Integer.parseInt(branchId));
 		}
 		result.setListLeaveApplication(listLeaveApplication);
 		result.setSuccess(true);

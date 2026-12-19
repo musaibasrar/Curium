@@ -204,7 +204,7 @@ public class AttendanceService {
 		}
 		return ResultResponse
 				.builder()
-				.success(new AttendanceDAO().deleteWeekOffs(weekOffIds))
+				.success(attendanceDao.deleteWeekOffs(weekOffIds))
 				.build() ;
 		}
 		return ResultResponse

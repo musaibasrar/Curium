@@ -9,4 +9,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface LeaveDetailsRepository extends JpaRepository<Leavedetails, Integer> {
     List<Leavedetails> findByTeacherTidAndAcademicyear(String teacherId, String academicYear);
+
+    List<Leavedetails> findByTeacherTidAndAcademicyearAndBranchid(Integer teacherId, String academicYear, Integer branchId);
 }

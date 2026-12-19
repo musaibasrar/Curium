@@ -1795,7 +1795,7 @@ public GenerateReportResponseDto generateReportSingleExams(GenerateReportDto dto
 			Parents studentDetails = studentDetailsDao.readUniqueObjectParents(Integer.parseInt(studentIds[i]));
 
 			// Handle attendance
-			List<Studentdailyattendance> studentDailyAttendance = new AttendanceDAO().getStudentTotalAttendanceDateWise(
+			List<Studentdailyattendance> studentDailyAttendance = attendanceDAO.getStudentTotalAttendanceDateWise(
 					studentDetails.getStudent().getStudentexternalid(), currentAcademicYear, branch,
 					DateUtil.indiandateParser(presentDate));
 
