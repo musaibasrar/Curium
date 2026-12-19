@@ -14,7 +14,7 @@
 <title>Bus Fees Cancelled Receipt</title>
 <link rel="stylesheet" href="/school/css/datePicker/jquery-ui-1.8.18.custom.css">
 <link rel="stylesheet" href="/school/css/datePicker/demos.css">
-<link rel="stylesheet" href="/school/css/font-awesome.css">
+<link rel="stylesheet" href="/school/css/font-awesome.min.css">
 <style type="text/css">
 <!--
 .divCSS {

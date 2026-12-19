@@ -15,7 +15,7 @@
 <title>Fees Collecion Details</title>
 <link rel="stylesheet" href="/school/css/datePicker/jquery-ui-1.8.18.custom.css">
 <link rel="stylesheet" href="/school/css/datePicker/demos.css">
-<link rel="stylesheet" href="/school/css/font-awesome.css">
+<link rel="stylesheet" href="/school/css/font-awesome.min.css">
 <style type="text/css">
 <!--
 .divCSS {
@@ -1026,9 +1026,9 @@ for(Cookie cookie : cookies){
                                 <td  class="dataText"><c:out value="${feesdetails.value.student.remarks}"/></td>
                                 <td class="dataText"><c:out value="${feesdetails.key.totalamount}"/></td>
                                 <td  class="dataText"><c:out value="${feesdetails.key.paymenttype}"/></td>
-								<td  class="dataTextInActive"><a class="dataTextInActive" href="/school/FeesCollection/ViewDetails?id=<c:out value='${feesdetails.key.receiptnumber}'/>&sid=<c:out value='${feesdetails.value.student.sid}'/>">View Details</a></td>
+                                <td  class="dataTextInActive"><a class="dataTextInActive" href="/school/FeesCollection/ViewDetails?id=<c:out value='${feesdetails.key.receiptnumber}'/>&sid=<c:out value='${feesdetails.key.sid}'/>">View Details</a></td>
                                 <td  class="dataText"> <a href="javascript:void(0);" class="dataTextInActive" onclick="openPaymentDialog('<c:out value="${feesdetails.key.receiptnumber}"/>')"> <i class="fa fa-edit" style="color: #004080; font-size: 16px;"></i></a></td>
-								<td  class="dataTextInActive"><a class="dataTextInActive" href="/school/FeesCollection/CancelFeesReceipt?id=<c:out value='${feesdetails.key.receiptnumber}'/>&sid=<c:out value='${feesdetails.value.student.sid}'/>&receiptid=<c:out value='${feesdetails.key.receiptvoucher}'/>&journalid=<c:out value='${feesdetails.key.journalvoucher}'/>&fromdate=<c:out value='${datefrom}'/>&todate=<c:out value='${dateto}'/>"><i class="fa fa-times" style="color:#93051f;font-size: 18px;"></i></a></td>
+                                <td  class="dataTextInActive"><a class="dataTextInActive" href="/school/FeesCollection/CancelFeesReceipt?id=<c:out value='${feesdetails.key.receiptnumber}'/>&sid=<c:out value='${feesdetails.key.sid}'/>&receiptid=<c:out value='${feesdetails.key.receiptvoucher}'/>&journalid=<c:out value='${feesdetails.key.journalvoucher}'/>&fromdate=<c:out value='${datefrom}'/>&todate=<c:out value='${dateto}'/>"><i class="fa fa-times" style="color:#93051f;font-size: 18px;"></i></a></td>
                             </tr>
                         </c:forEach>
                     </tbody>
