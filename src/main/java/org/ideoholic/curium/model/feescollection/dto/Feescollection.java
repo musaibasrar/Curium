@@ -18,12 +18,11 @@ import javax.persistence.TemporalType;
 
 import org.ideoholic.curium.model.student.dto.Student;
 import org.ideoholic.curium.model.student.dto.Studentfeesstructure;
-import org.ideoholic.curium.model.student.dto.Studentotherfeesstructure;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.ToString;
 
 /**
@@ -45,9 +44,15 @@ public class Feescollection implements java.io.Serializable {
 	@Column(name = "feecollectionid", unique = true, nullable = false)
 	private Integer feecollectionid;
 
+	@Column(name = "sfsid", nullable = false)
+	private int sfsid;
+	
 	@Column(name = "amountpaid", precision = 10, scale = 0)
 	private Long amountpaid;
 
+	@Column(name = "sid", nullable = false)
+	private int sid;
+	
 	@Column(name = "fine", precision = 10, scale = 0)
 	private Long fine;
 

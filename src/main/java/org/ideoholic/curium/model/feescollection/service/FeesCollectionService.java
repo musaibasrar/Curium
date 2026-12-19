@@ -14,8 +14,11 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -77,10 +80,10 @@ import org.ideoholic.curium.model.user.dto.Login;
 import org.ideoholic.curium.util.Constants;
 import org.ideoholic.curium.util.DataUtil;
 import org.ideoholic.curium.util.DateUtil;
+import org.ideoholic.curium.util.FeeSequenceUtil;
 import org.ideoholic.curium.util.NumberToWord;
 import org.ideoholic.curium.util.PropertiesUtil;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -273,17 +276,28 @@ public class FeesCollectionService {
 	
 			}
 			 }
-			//request.setAttribute("admnoDetails", request.getParameter("admno"));
-			result.setPreviousYearFeesMap(feesMapPreviousYear);
-			//result.setPreviousYear(previousYear);
-			result.setFeesMap(feesMap);
-			result.setStudentNameDetails(dto.getStudentName());
-			result.setAdmNoDetails(dto.getAdmissionNo());
-			result.setClassAndSecDetails(dto.getClassAndSec());
-			result.setStudentIdDetails(dto.getStudentId());
-			result.setDateOfFeesDetails(dto.getDateOfFees());
-			result.setFatherName(dto.getFatherName());
-			result.setSuccess(true);
+		// sequence (month-wise / exam-wise) of the outstanding fee categories, used to enforce sequential selection
+		Map<Integer,String> feesSequenceGroupMap = new HashMap<Integer, String>();
+		Map<Integer,Integer> feesSequenceOrderMap = new HashMap<Integer, Integer>();
+		Map<Integer,Integer> sequenceOrders = getFeesSequenceOrders(feesstructure);
+		for (Studentfeesstructure singleFeesStructure : feesMap.keySet()) {
+			String feesCategoryName = singleFeesStructure.getFeescategory() != null ? singleFeesStructure.getFeescategory().getFeescategoryname() : null;
+			feesSequenceGroupMap.put(singleFeesStructure.getSfsid(), FeeSequenceUtil.getSequenceGroup(feesCategoryName));
+			feesSequenceOrderMap.put(singleFeesStructure.getSfsid(), sequenceOrders.containsKey(singleFeesStructure.getSfsid()) ? sequenceOrders.get(singleFeesStructure.getSfsid()) : -1);
+		}
+		result.setFeesSequenceGroupMap(feesSequenceGroupMap);
+		result.setFeesSequenceOrderMap(feesSequenceOrderMap);
+		//request.setAttribute("admnoDetails", request.getParameter("admno"));
+		result.setPreviousYearFeesMap(feesMapPreviousYear);
+		//result.setPreviousYear(previousYear);
+		result.setFeesMap(feesMap);
+		result.setStudentNameDetails(dto.getStudentName());
+		result.setAdmNoDetails(dto.getAdmissionNo());
+		result.setClassAndSecDetails(dto.getClassAndSec());
+		result.setStudentIdDetails(dto.getStudentId());
+		result.setDateOfFeesDetails(dto.getDateOfFees());
+		result.setFatherName(dto.getFatherName());
+		result.setSuccess(true);
 		}
 		return result;
 	}
@@ -297,6 +311,7 @@ public class FeesCollectionService {
 		if (currentAcademicYear != null) {
 
 			String sid = dto.getStudentId();
+			Student student = studentDetailsDao.readUniqueObject(DataUtil.parseInt(sid));
 			String[] amountPaying = dto.getAmountPaying();
 			Long fineAmount = DataUtil.parseLong(dto.getFineAmount());
 			Long miscAmount = DataUtil.parseLong(dto.getMiscAmount());
@@ -321,43 +336,43 @@ public class FeesCollectionService {
 				chequeNoVoucherNarration = " cheque number: " + chequeNo + " , Amount clearance date: " + chequeDate;
 				paymentType = "Cheque";
 			}
-
-			// End Payment Details
-			if (studentSfsIds != null || miscAmount != 0 || fineAmount != 0) {
-				Student student = studentDetailsDao.readUniqueObject(DataUtil.parseInt(sid));
-				// create receipt information
-				receiptInfo.setAcademicyear(dto.getAcademicYear());
-				receiptInfo.setDate(DateUtil.indiandateParser(dto.getDateOfFeesDetails()));
-				receiptInfo.setStudent(student);
-				receiptInfo.setBranchid(Integer.parseInt(branchId));
-				receiptInfo.setUserid(Integer.parseInt(userId));
-				receiptInfo.setClasssec(dto.getClassAndSecDetails());
-				Long grantTotal = 0l;
-
-				/* feesCollectionDAO.createReceipt(receiptInfo); */
-				if (studentSfsIds != null) {
-					for (String studentSfsId : studentSfsIds) {
-						Feescollection feesCollect = new Feescollection();
-						String[] studentSfsIdamount = studentSfsId.split("_");
-
-						List<Studentfeesstructure> studentFeesStructure = studentDetailsDao.getStudentFeesStructureDetails(DataUtil.parseInt(studentSfsIdamount[0]));
-						if (!CollectionUtils.isEmpty(studentFeesStructure)) {
-							feesCollect.setStudentFeeStructure(studentFeesStructure.get(0));
-						}
-
-						feesCollect.setAmountpaid(DataUtil.parseLong(amountPaying[Integer.parseInt(studentSfsIdamount[1])]));
-						feesCollect.setStudent(student);
-						feesCollect.setFine(0L);
-						feesCollect.setDate(DateUtil.indiandateParser(dto.getDateOfFeesDetails()));
-						feesCollect.setAcademicyear(dto.getAcademicYear());
-						// feesCollect.setReceiptnumber(receiptInfo.getReceiptnumber());
-						feesCollect.setBranchid(Integer.parseInt(branchId));
-						feesCollect.setUserid(Integer.parseInt(userId));
-						feescollection.add(feesCollect);
-
-						String[] totalAmount = studentSfsId.split("_");
-						grantTotal += DataUtil.parseLong(amountPaying[Integer.parseInt(totalAmount[1])]);
-					}
+				
+		//End Payment Details
+		
+		// month-wise / exam-wise fee categories must be selected in sequence
+		if(studentSfsIds!=null && !isSequentialFeesSelection(sid, dto.getAcademicYear(), studentSfsIds)) {
+			return receiptInfo;
+		}
+		
+		if(studentSfsIds!=null || miscAmount!=0 || fineAmount!=0){
+			
+			// create receipt information
+			receiptInfo.setAcademicyear(dto.getAcademicYear());
+			receiptInfo.setDate(DateUtil.indiandateParser(dto.getDateOfFeesDetails()));
+			receiptInfo.setStudent(student);
+			receiptInfo.setBranchid(Integer.parseInt(branchId));
+			receiptInfo.setUserid(Integer.parseInt(userId));
+			receiptInfo.setClasssec(dto.getClassAndSecDetails());
+			Long grantTotal = 0l;
+			
+			/* new feesCollectionDAO().createReceipt(receiptInfo); */
+			if(studentSfsIds!=null) {
+				for (int i = 0; i < studentSfsIds.length; i++) {
+					Feescollection feesCollect = new Feescollection();
+					String[] studentSfsIdamount = studentSfsIds[i].split("_");
+					feesCollect.setSfsid(DataUtil.parseInt(studentSfsIdamount[0]));
+					feesCollect.setAmountpaid(DataUtil.parseLong(amountPaying[Integer.parseInt(studentSfsIdamount[1])]));
+					feesCollect.setSid(DataUtil.parseInt(sid));
+					feesCollect.setFine(Long.parseLong("0"));
+					feesCollect.setDate(DateUtil.indiandateParser(dto.getDateOfFeesDetails()));
+					feesCollect.setAcademicyear(dto.getAcademicYear());
+					//feesCollect.setReceiptnumber(receiptInfo.getReceiptnumber());
+					feesCollect.setBranchid(Integer.parseInt(branchId));
+					feesCollect.setUserid(Integer.parseInt(userId));
+					feescollection.add(feesCollect);
+					
+					String[] totalAmount = studentSfsIds[i].split("_");
+					grantTotal+=DataUtil.parseLong(amountPaying[Integer.parseInt(totalAmount[1])]);
 				}
 				receiptInfo.setPaymenttype(paymentType);
 				receiptInfo.setFine(fineAmount);
@@ -478,11 +493,62 @@ public class FeesCollectionService {
 
 			}
 		}
+		}
 		return receiptInfo;
 	}
 
+	private boolean isSequentialFeesSelection(String sid, String academicYear, String[] studentSfsIds) {
+		Set<Integer> selectedSfsIds = new HashSet<Integer>();
+		for (String studentSfsId : studentSfsIds) {
+			selectedSfsIds.add(DataUtil.parseInt(studentSfsId.split("_")[0]));
+		}
+		
+		Map<Integer,String> outstandingFees = new LinkedHashMap<Integer, String>();
+		List<Studentfeesstructure> feesstructure = studentDetailsDao.getStudentFeesStructure(DataUtil.parseInt(sid), academicYear);
+		for (Studentfeesstructure singleFeesStructure : feesstructure) {
+			Long totalDueAmount = singleFeesStructure.getFeesamount() - singleFeesStructure.getFeespaid() - singleFeesStructure.getConcession() - singleFeesStructure.getWaiveoff();
+			if(totalDueAmount>0 && singleFeesStructure.getFeescategory() != null) {
+				outstandingFees.put(singleFeesStructure.getSfsid(), singleFeesStructure.getFeescategory().getFeescategoryname());
+			}
+		}
+		
+		String error = FeeSequenceUtil.validateSequentialSelection(outstandingFees, getFeesSequenceOrders(feesstructure), selectedSfsIds);
+		if(error != null) {
+			request.setAttribute("feessequenceerror", error);
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Sequence order (sfsid -> order) of the student's fee categories. All the categories (paid and due) are
+	 * taken in their insertion order (idfeescategory) so that the first inserted month-wise category of each
+	 * fee type decides the starting month of that fee type.
+	 */
+	private Map<Integer,Integer> getFeesSequenceOrders(List<Studentfeesstructure> feesstructure) {
+		List<Studentfeesstructure> insertionOrder = new ArrayList<Studentfeesstructure>(feesstructure);
+		Collections.sort(insertionOrder, new Comparator<Studentfeesstructure>() {
+			@Override
+			public int compare(Studentfeesstructure first, Studentfeesstructure second) {
+				int result = Integer.compare(first.getFeescategory().getIdfeescategory() != null ? first.getFeescategory().getIdfeescategory() : 0,
+						second.getFeescategory().getIdfeescategory() != null ? second.getFeescategory().getIdfeescategory() : 0);
+				return result != 0 ? result : Integer.compare(first.getSfsid(), second.getSfsid());
+			}
+		});
+		
+		Map<Integer,String> feesCategories = new LinkedHashMap<Integer, String>();
+		for (Studentfeesstructure singleFeesStructure : insertionOrder) {
+			if(singleFeesStructure.getFeescategory() != null) {
+				feesCategories.put(singleFeesStructure.getSfsid(), singleFeesStructure.getFeescategory().getFeescategoryname());
+			}
+		}
+		return FeeSequenceUtil.getSequenceOrders(feesCategories);
+	}
+
 	private FeesDetailsResponseDto getFeesDetails(String sid, String academicYear) {
-		FeesDetailsResponseDto result = new FeesDetailsResponseDto();
+		
+	    FeesDetailsResponseDto result = FeesDetailsResponseDto.builder().build();
+
 		try {
 			Integer id = Integer.parseInt(sid);
 			
