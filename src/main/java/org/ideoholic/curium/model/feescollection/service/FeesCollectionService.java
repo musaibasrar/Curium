@@ -687,54 +687,58 @@ public class FeesCollectionService {
 	        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
 			String todaysDate = formatter.format(now);
 			
-			if(strReceiptId !=null && strJournalId !=null ) {
-				
-				int receiptId = DataUtil.parseInt(strReceiptId);
-				int journalId = DataUtil.parseInt(strJournalId);
-			
-			// Cancel Voucher
+			int receiptId = DataUtil.parseInt(strReceiptId);
+			int journalId = DataUtil.parseInt(strJournalId);
 
+			String updateReceiptDrAccount = null;
+			String updateReceiptCrAccount = null;
+			String cancelReceiptVoucher = null;
+			String updateJournalDrAccount = null;
+			String updateJournalCrAccount = null;
+			String cancelJournalVoucher = null;
+
+			// Cancel Receipt Voucher
+			if (receiptId > 0) {
 				VoucherEntrytransactions receiptVoucherTransaction = accountDao.getVoucherDetails(String.valueOf(receiptId));
-				
-			
-				String updateReceiptDrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+receiptVoucherTransaction.getDramount()+" where accountdetailsid="+receiptVoucherTransaction.getDraccountid();
-				String updateReceiptCrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+receiptVoucherTransaction.getCramount()+" where accountdetailsid="+receiptVoucherTransaction.getCraccountid();
+				if (receiptVoucherTransaction != null) {
+					updateReceiptDrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+receiptVoucherTransaction.getDramount()+" where accountdetailsid="+receiptVoucherTransaction.getDraccountid();
+					Accountdetails accountDetailsCr = accountDao.getAccountDetails(receiptVoucherTransaction.getCraccountid());
+					if(accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==4) {
+						updateReceiptCrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+receiptVoucherTransaction.getCramount()+" where accountdetailsid="+receiptVoucherTransaction.getCraccountid();
+					}else {
+						updateReceiptCrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+receiptVoucherTransaction.getCramount()+" where accountdetailsid="+receiptVoucherTransaction.getCraccountid();
+					}
+					cancelReceiptVoucher = "update VoucherEntrytransactions set cancelvoucher='yes', vouchercancellationdate='"+todaysDate+"' where transactionsid="+receiptId;
+				}
+			}
 
-				String cancelReceiptVoucher = "update VoucherEntrytransactions set cancelvoucher='yes', vouchercancellationdate='"+todaysDate+"' where transactionsid="+receiptId;
-				
-			
+			// Cancel Journal Voucher - only when a journal voucher exists (not empty / zero)
+			if (journalId > 0) {
 				VoucherEntrytransactions journalVoucherTransaction = accountDao.getVoucherDetails(String.valueOf(journalId));
-				
-				// Dr
-				Accountdetails accountDetailsDr = accountDao.getAccountDetails(journalVoucherTransaction.getDraccountid());
-				String updateJournalDrAccount= null;
-				if(accountDetailsDr.getAccountGroupMaster().getAccountgroupid()==1 || accountDetailsDr.getAccountGroupMaster().getAccountgroupid()==5) {
-					updateJournalDrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+journalVoucherTransaction.getDramount()+" where accountdetailsid="+journalVoucherTransaction.getDraccountid();
-				}else {
-					updateJournalDrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+journalVoucherTransaction.getDramount()+" where accountdetailsid="+journalVoucherTransaction.getDraccountid();
+				if (journalVoucherTransaction != null) {
+					// Dr
+					Accountdetails accountDetailsDr = accountDao.getAccountDetails(journalVoucherTransaction.getDraccountid());
+					if(accountDetailsDr.getAccountGroupMaster().getAccountgroupid()==1 || accountDetailsDr.getAccountGroupMaster().getAccountgroupid()==5) {
+						updateJournalDrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+journalVoucherTransaction.getDramount()+" where accountdetailsid="+journalVoucherTransaction.getDraccountid();
+					}else {
+						updateJournalDrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+journalVoucherTransaction.getDramount()+" where accountdetailsid="+journalVoucherTransaction.getDraccountid();
+					}
+
+					//Cr
+					Accountdetails accountDetailsCr = accountDao.getAccountDetails(journalVoucherTransaction.getCraccountid());
+					if(accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==2 || accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==3 || accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==4) {
+						updateJournalCrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+journalVoucherTransaction.getCramount()+" where accountdetailsid="+journalVoucherTransaction.getCraccountid();
+					}else {
+						updateJournalCrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+journalVoucherTransaction.getCramount()+" where accountdetailsid="+journalVoucherTransaction.getCraccountid();
+					}
+
+					cancelJournalVoucher = "update VoucherEntrytransactions set cancelvoucher='yes', vouchercancellationdate='"+todaysDate+"' where transactionsid="+journalId;
 				}
-				
-				//Cr
-				
-				Accountdetails accountDetailsCr = accountDao.getAccountDetails(journalVoucherTransaction.getCraccountid());
-				String updateJournalCrAccount= null;
-				
-				if(accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==2 || accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==3 || accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==4) {
-					updateJournalCrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+journalVoucherTransaction.getCramount()+" where accountdetailsid="+journalVoucherTransaction.getCraccountid();
-				}else {
-					updateJournalCrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+journalVoucherTransaction.getCramount()+" where accountdetailsid="+journalVoucherTransaction.getCraccountid();
-				}
-				
-				String cancelJournalVoucher = "update VoucherEntrytransactions set cancelvoucher='yes', vouchercancellationdate='"+todaysDate+"' where transactionsid="+journalId;
-				
-			
+			}
 			// End Cancel Voucher
+
 			result = feesDetailsDao.cancelFeesReceipt(feesReceiptId, feesCollection, updateReceiptDrAccount, updateReceiptCrAccount, cancelReceiptVoucher,
 					updateJournalDrAccount, updateJournalCrAccount, cancelJournalVoucher);
-		}else {
-			result = feesDetailsDao.cancelFeesReceipt(feesReceiptId, feesCollection, null, null, null,
-					null, null, null);
-		}
 
 			resultResponse.setSuccess(result);
 		}
@@ -3372,7 +3376,7 @@ public class FeesCollectionService {
 		    }
 		}
 		
-		List<Parents> searchStudentList = new studentDetailsDAO().getReferredList(parsedIds);
+		List<Parents> searchStudentList = studentDetailsDao.getReferredList(parsedIds);
 		//End Students
 		
 		
@@ -3390,7 +3394,7 @@ public class FeesCollectionService {
 				for (String feescat : feesCat) {
 					feesCatList.add(Integer.parseInt(feescat));
 				}
-				List<Studentfeesstructure> feesstructureMain = new studentDetailsDAO().getStudentFeesStructurebyFeesCategory(id,feesCatList);
+				List<Studentfeesstructure> feesstructureMain = studentDetailsDao.getStudentFeesStructurebyFeesCategory((int)id,feesCatList);
 				List<Studentfeesstructure> feesStructure = new ArrayList<Studentfeesstructure>();
 				
 				for (Studentfeesstructure studentFeesStructure : feesstructureMain) {

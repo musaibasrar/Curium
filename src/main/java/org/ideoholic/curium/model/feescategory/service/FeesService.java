@@ -1534,7 +1534,7 @@ response.getWriter().println(buffer.toString());
 			}
 			OtherFeesCategoryResponseDto otherFeesCategoryResponseDto = new OtherFeesCategoryResponseDto();
 			if (branchid != null) {
-				otherFeesCategoryResponseDto.setOtherFeesCategory(new feesCategoryDAO()
+				otherFeesCategoryResponseDto.setOtherFeesCategory(feesCategoryDao
 						.readListOfOtherFeeObjects(Integer.parseInt(branchid), academicYear.trim(), academicYear.trim()));
 				otherFeesCategoryResponseDto.setSuccess(true);
 			}
@@ -1593,7 +1593,7 @@ response.getWriter().println(buffer.toString());
 
 			// Duplicate prevention: existing name + class combinations in the target year
 			List<String> existing = new ArrayList<String>();
-			for (OtherFeecategory fees : new feesCategoryDAO().readListOfOtherFeeObjects(Integer.parseInt(branchid),
+			for (OtherFeecategory fees : feesCategoryDao.readListOfOtherFeeObjects(Integer.parseInt(branchid),
 					targetYear, targetYear)) {
 				existing.add((fees.getFeescategoryname() + "|" + fees.getParticularname()).toLowerCase());
 			}
