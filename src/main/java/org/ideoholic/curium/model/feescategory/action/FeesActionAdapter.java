@@ -223,7 +223,8 @@ public class FeesActionAdapter {
 
 	public void viewFeesYearly() throws IOException {
 		String academicYear = request.getParameter("year");
-		FeescategoryResponseDto feescategoryResponseDto = feesService.viewFeesYearly(academicYear,DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.BRANCHID));
+		FeescategoryResponseDto feescategoryResponseDto = feesService.viewFeesForReport(academicYear,
+				httpSession.getAttribute(Constants.BRANCHID).toString(), httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString());
 		httpSession.setAttribute("feescategory", feescategoryResponseDto.getFeescategory());
 	}
 
