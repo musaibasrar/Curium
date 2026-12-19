@@ -2607,7 +2607,7 @@ public class FeesCollectionService {
 	}
 
 
-	public ResultResponse readFileForFees(MultipartFile uploadedFiles) throws FileNotFoundException, IOException{
+	public ResultResponse readFileForFees(MultipartFile uploadedFiles, String acadmicYear, String branchId, String userId, String userName) throws FileNotFoundException, IOException{
 		// Student student = new Student();
 		ResultResponse result = ResultResponse.builder().success(false).build();
 		DateFormat format = new SimpleDateFormat("MMMM d, yyyy");
