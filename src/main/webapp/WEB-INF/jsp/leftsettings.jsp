@@ -494,18 +494,19 @@ for(Cookie cookie : cookies){
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-money"></i>Fees</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/feesView">Fees Category</a>
-                <a class="menu-link" target="mainFrame" href="/vision/StampFeesProcess/showFeesDetails">Stamp Fee</a>
-                <a class="menu-link" target="mainFrame" href="/vision/StampFeesProcess/showFeesDetailsAllStudents">Stamp Fee All</a>
-                <a class="menu-link" target="mainFrame" href="/vision/StampFeesProcess/showSingleFeesDetails">Stamp Single Fee</a>
-                <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/bulkConcession">Bulk Concession</a>
-                <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/feesCategoryClone">Clone Fees Category</a>
+                <a class="menu-link" target="mainFrame" href="/awami/FeesProcess/feesView">Fees Category</a>
+                <a class="menu-link" target="mainFrame" href="/awami/StampFeesProcess/showFeesDetails">Stamp Fee</a>
+                <a class="menu-link" target="mainFrame" href="/awami/StampFeesProcess/showFeesDetailsAllStudents">Stamp Fee All</a>
+                <a class="menu-link" target="mainFrame" href="/awami/StampFeesProcess/showSingleFeesDetails">Stamp Single Fee</a>
+                <a class="menu-link" target="mainFrame" href="/awami/FeesProcess/bulkConcession">Bulk Concession</a>
+                <a class="menu-link" target="mainFrame" href="/awami/FeesProcess/feesCategoryClone">Clone Fees Category</a>
             </div>
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-bus"></i>Bus Fee</a></h5>
             <div>
                 <a class="menu-link" target="mainFrame" href="/awami/FeesProcess/otherFeesView">Bus Fees Category</a>
                 <a class="menu-link" target="mainFrame" href="/awami/StampFeesProcess/showOtherFeesDetails">Bus Fee Stamp</a>
+                <a class="menu-link" target="mainFrame" href="/awami/FeesProcess/otherFeesCategoryClone">Clone Bus Fees Category</a>
 
             </div>
             
