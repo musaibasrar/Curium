@@ -358,13 +358,13 @@ public class AttendanceActionAdapter {
 
 	public boolean attendanceSummaryReport() {
 
-        StudentAttendanceDetailsDto dto = new StudentAttendanceDetailsDto();
-        dto.setDateOfAttendance(request.getParameter("attendancedate"));
-
-        StudentAttendanceMonthlyResponseDto resultResponse = attendanceService.attendanceSummaryReport(dto, httpSession.getAttribute(BRANCHID).toString());
-        request.setAttribute("studentAttendanceMap", resultResponse.getClassSecAttendanceList());
-        request.setAttribute("present", resultResponse.getTotalPresent());
-        request.setAttribute("absent", resultResponse.getTotalAbsent());
+        ResultResponse resultResponse = attendanceService.attendanceSummaryReport(httpSession.getAttribute(BRANCHID).toString(),request.getParameter("attendancedate").toString());
+        Map<String, String> summaryMap = resultResponse.getResultMap();
+        request.setAttribute("studentAttendanceMap", resultResponse.getResultList());
+    	request.setAttribute("present", summaryMap.get(summaryMap.keySet().stream().filter(key -> key.equals("present")).findFirst().orElse("present")));
+		request.setAttribute("absent", summaryMap.get(summaryMap.keySet().stream().filter(key -> key.equals("absent")).findFirst().orElse("absent")));
+		request.setAttribute("totalnoofstudents", summaryMap.get(summaryMap.keySet().stream().filter(key -> key.equals("totalnoofstudents")).findFirst().orElse("totalnoofstudents")));
+		request.setAttribute("attendancedate", summaryMap.get(summaryMap.keySet().stream().filter(key -> key.equals("attendancedate")).findFirst().orElse("attendancedate")));
 
         return resultResponse.isSuccess();
     }

@@ -326,40 +326,169 @@
 	font-weight: bold;
 	height: 22px;
 }
-</style>
-<style>
-#button {
-	
-}
-</style>
 
-<style>
-@media print {
-  body * {
-    visibility: hidden;
-  }
-  #attendancereport, #attendancereport * {
-    visibility: visible;
-  }
-   #attendancereport {
-    position: absolute;
-    left: 0;
-    top: 40px;
-    margin: 0;
-  } 
- 
+/* ---------- Attendance report (screen) ---------- */
+#attendancereport .print-only {
+	display: none;
 }
-</style>
-<style>
-@media print {
-    #attendancereport h1,
-    #attendancereport h3 {
-        display: block !important;
-        text-align: center;
-        margin-bottom: 10px;
-    }
 
-    
+#mytable {
+	border-collapse: collapse;
+	width: 50%;
+	border: 2px solid black;
+	margin-left: 215px;
+}
+
+#mytable th,
+#mytable td {
+	text-align: center;
+	border: 1px solid black;
+	padding: 4px 6px;
+}
+
+/* ---------- Attendance report (print) ---------- */
+@media print {
+	@page {
+		size: A4 portrait;
+		margin: 12mm;
+	}
+
+	body * {
+		visibility: hidden;
+	}
+
+	#attendancereport, #attendancereport * {
+		visibility: visible;
+	}
+
+	#attendancereport {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 100%;
+		margin: 0;
+		font-family: Tahoma, Arial, sans-serif;
+		color: #000;
+		text-transform: none;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+
+	#attendancereport .print-only {
+		display: block !important;
+	}
+
+	#attendancereport .report-header {
+		display: flex !important;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		gap: 16px;
+		padding-bottom: 8px;
+		border-bottom: 3px double #000;
+	}
+
+	#attendancereport .report-logo {
+		height: 70px;
+		width: 70px;
+		object-fit: contain;
+		flex-shrink: 0;
+	}
+
+	#attendancereport .report-branch-info {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+
+	#attendancereport .report-branch {
+		font-size: 24px;
+		font-weight: bold;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+		line-height: 1.2;
+	}
+
+	#attendancereport .report-address {
+		font-size: 13px;
+		font-weight: normal;
+		text-transform: none;
+		margin-top: 4px;
+		line-height: 1.3;
+	}
+
+	.report-title {
+		text-align: center;
+		margin: 10px 0 12px;
+		font-size: 15px;
+		font-weight: bold;
+	}
+
+	.report-title span {
+		font-weight: normal;
+	}
+
+	#mytable {
+		width: 100%;
+		margin: 0;
+		border: 1.5px solid #000;
+		font-size: 12px;
+	}
+
+	#mytable th {
+		background-color: #e6e6e6 !important;
+		font-weight: bold;
+		padding: 6px;
+	}
+
+	#mytable td {
+		padding: 5px 6px;
+	}
+
+	#mytable tbody tr:nth-child(even) td {
+		background-color: #f6f6f6 !important;
+	}
+
+	#mytable tr {
+		page-break-inside: avoid;
+	}
+
+	#mytable thead {
+		display: table-header-group;
+	}
+
+	.report-summary {
+		display: flex !important;
+		justify-content: space-between;
+		margin-top: 14px;
+		border: 1.5px solid #000;
+		font-size: 13px;
+	}
+
+	.report-summary div {
+		flex: 1;
+		text-align: center;
+		padding: 6px;
+		border-right: 1px solid #000;
+	}
+
+	.report-summary div:last-child {
+		border-right: none;
+	}
+
+	.report-summary b {
+		display: block;
+		font-size: 15px;
+		margin-top: 2px;
+	}
+
+	#attendancereport .report-footer {
+		display: flex !important;
+		justify-content: space-between;
+		margin-top: 50px;
+		font-size: 12px;
+	}
 }
 </style>
 
@@ -536,7 +665,7 @@ for(Cookie cookie : cookies){
 %>
 <body>
 <jsp:useBean id="now" class="java.util.Date" scope="page" />
-	<form id="form1" action="/awami/StampFeesProcess/applyFees" method="POST">
+	<form id="form1" name="form1" method="post" action="/vision/AttendanceProcess/attendanceSummaryReport">
 		<!-- <div style="height: 28px">
 			<button id="add">Add Department</button>
 			<br />
@@ -627,33 +756,77 @@ for(Cookie cookie : cookies){
 
 					</table>
 					
-					
-					                                 <div id="attendancereport" class="alignRightFields">
-					                                <h1 style="display:none;">&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;${branchname}</h1>
-					                                <h3 style="display:none;">&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
-					                                
-					                                Daily Attendance Report &emsp;Date: &nbsp;&nbsp; <fmt:formatDate value="${attendancedate}" pattern="dd/MM/yyyy"/></h3>
-								                    <table id="mytable"  style="border-collapse: collapse;width: 50%;border: 2px solid black;margin-left:215px;">
-								                    <thead>
-								                    <th style="text-align: center;border-collapse: collapse;border: 1px solid black;">Class</td>
-								                    <th style="text-align: center;border-collapse: collapse;border: 1px solid black;">Present</td>
-								                    <th style="text-align: center;border-collapse: collapse;border: 1px solid black;">Absent</td>
-								                    </thead>
-								                    <tbody>
-								                        <c:forEach items="${studentAttendanceMap}" var="attendance">
-								                        <c:set var="itemparts" value="${fn:split(attendance, '/')}" />
-								                            <tr>
-								                                <td style="text-align: center;border-collapse: collapse;border: 1px solid black;">${itemparts[0]}</td>
-								                                <td style="text-align: center;border-collapse: collapse;border: 1px solid black;">${itemparts[1]}</td>
-								                                <td style="text-align: center;border-collapse: collapse;border: 1px solid black;">${itemparts[2]}</td>
-								                            </tr>
-								                        </c:forEach>
-								                        </tbody>
-								                    </table>
-								                     <h3 style="display:none;">&emsp;&emsp;&emsp;Present: &emsp;${present}&emsp;&emsp;&emsp;Absent:&emsp;${absent}&emsp;&emsp;&emsp;Total:&emsp;${totalnoofstudents}
-					                                
-					                                </h3>               
-				</div>
+					<c:set var="overallTotal" value="${empty fn:trim(totalnoofstudents) ? 0 : fn:trim(totalnoofstudents) + 0}" />
+					<c:set var="overallPresent" value="${empty fn:trim(present) ? 0 : fn:trim(present) + 0}" />
+					<c:choose>
+						<c:when test="${overallTotal > 0}">
+							<fmt:formatNumber var="overallPercentage" value="${(overallPresent * 100.0) / overallTotal}" minFractionDigits="2" maxFractionDigits="2" />
+						</c:when>
+						<c:otherwise>
+							<c:set var="overallPercentage" value="0.00" />
+						</c:otherwise>
+					</c:choose>
+
+					<div id="attendancereport" class="alignRightFields">
+						<div class="report-header print-only">
+							<img class="report-logo" src="/vision/images/vision.png" alt="Logo" onerror="this.style.display='none';" />
+							<div class="report-branch-info">
+								<div class="report-branch">${branchname}</div>
+								<div class="report-address">${branchaddress}</div>
+							</div>
+						</div>
+						<div class="report-title print-only">
+							Daily Attendance Report &emsp;<span>Date: ${attendancedate}</span>
+						</div>
+
+						<table id="mytable">
+							<thead>
+								<tr>
+									<th>Class</th>
+									<th>Total</th>
+									<th>Present</th>
+									<th>Absent</th>
+									<th>Percentage</th>
+								</tr>
+							</thead>
+							<tbody>
+								<c:forEach items="${studentAttendanceMap}" var="attendance">
+									<c:set var="itemparts" value="${fn:split(attendance, '/')}" />
+									<tr>
+										<td>${itemparts[0]}</td>
+										<td>${itemparts[1]}</td>
+										<td>${itemparts[2]}</td>
+										<td>${itemparts[3]}</td>
+										<td>
+										<c:if test="${not empty attendance}">
+											<c:set var="totalDays" value="${empty fn:trim(itemparts[1]) ? 0 : fn:trim(itemparts[1]) + 0}" />
+											<c:set var="presentDays" value="${empty fn:trim(itemparts[2]) ? 0 : fn:trim(itemparts[2]) + 0}" />
+											<c:choose>
+												<c:when test="${totalDays > 0}">
+													<fmt:formatNumber value="${(presentDays * 100.0) / totalDays}" minFractionDigits="2" maxFractionDigits="2" />%
+												</c:when>
+												<c:otherwise>0.00%</c:otherwise>
+											</c:choose>
+										</c:if>
+										</td>
+									</tr>
+								</c:forEach>
+							</tbody>
+						</table>
+
+						<div class="report-summary print-only">
+							<div><label>Total Students:&nbsp;${totalnoofstudents}</label>
+							&nbsp;&nbsp;<label>Total Present:&nbsp;${present}</label>
+							&nbsp;&nbsp;<label>Total Absent:&nbsp;${absent}</label>
+							&nbsp;&nbsp;<label>Present Percentage:&nbsp;${overallPercentage}%</label>
+							</div>
+						</div>
+
+						<div class="report-footer print-only">
+							<span>Printed on: <fmt:formatDate value="${now}" pattern="dd/MM/yyyy hh:mm a" /></span>
+							<span>Signature of Principal</span>
+						</div>
+					</div>
 				
 				 <table>
 								                    <tr></tr><br></td></tr>
