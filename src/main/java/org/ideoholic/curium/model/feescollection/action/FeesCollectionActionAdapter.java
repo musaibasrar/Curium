@@ -622,7 +622,7 @@ public class FeesCollectionActionAdapter {
     }
 	
 	public void getFeesReportDueByStudents() {
-        FeesCollectionService feesCollectionService = new FeesCollectionService(request, response, standardActionAdapter);
+        FeesCollectionService feesCollectionService = new FeesCollectionService(request, response, standardService, smsService);
 
         // No default here: bulk concession and print also call this method without a feeScope,
         // and they must keep using only the ticked fee categories

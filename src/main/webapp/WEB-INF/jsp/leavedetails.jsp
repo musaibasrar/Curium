@@ -382,7 +382,7 @@
             function deleteRecord() {
 
                 var form1 = document.getElementById("form1");
-                form1.action = "/vision/HrProcess/deleteAssignedLeaves";
+                form1.action = "/awami/HrProcess/deleteAssignedLeaves";
                 form1.submit();
 
             }

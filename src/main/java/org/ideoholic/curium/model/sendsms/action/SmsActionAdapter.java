@@ -86,7 +86,6 @@ public class SmsActionAdapter {
     }
     
     public boolean sendSMSFeesDueReminderWithFeesCat() {
-        SmsService smsService = new SmsService(request,response);
         SendSMSDto dto = new SendSMSDto();
         String[] studentIds = request.getParameterValues("studentIDs");
         dto.setFeesIds(request.getParameterValues("feescategory"));

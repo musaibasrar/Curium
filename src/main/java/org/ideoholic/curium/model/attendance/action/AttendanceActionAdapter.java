@@ -254,7 +254,6 @@ public class AttendanceActionAdapter {
     }
 
     public boolean deleteWeekOffs() {
-        AttendanceService attendanceService = new AttendanceService(request, response);
 
         HolidayIdsDto weekOffIdsDto = new HolidayIdsDto();
         weekOffIdsDto.setIds(request.getParameterValues("weekoffid"));

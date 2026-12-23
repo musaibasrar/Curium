@@ -349,7 +349,7 @@
 	
 	function addWeekOff() {
 		var form1 = document.getElementById("form1");
-		form1.action = "/vision/AttendanceProcess/addWeekOff#tabs-2";
+		form1.action = "/awami/AttendanceProcess/addWeekOff#tabs-2";
 		form1.method = "POST";
 		form1.submit();
 
@@ -365,7 +365,7 @@
 	
 	function deleteWeekOffs() {
 		var form1 = document.getElementById("form1");
-		form1.action = "/vision/AttendanceProcess/deleteWeekOffs#tabs-2";
+		form1.action = "/awami/AttendanceProcess/deleteWeekOffs#tabs-2";
 		form1.method = "POST";
 		form1.submit();
 
@@ -616,13 +616,13 @@ for(Cookie cookie : cookies){
 						<th class="headerText"><input type="checkbox" id="chckHead" /></th>
 						<th title="click to sort" class="headerText">Holidays Name<img
 							alt=" " style="position: relative; top: 4px;"
-							src="/vision/css/dataTable/images/sort_both.png" /></th>
+							src="/awami/css/dataTable/images/sort_both.png" /></th>
 						<th title="click to sort" class="headerText">From Date<img
 							alt=" " style="position: relative; top: 4px;"
-							src="/vision/css/dataTable/images/sort_both.png" /></th>
+							src="/awami/css/dataTable/images/sort_both.png" /></th>
 						<th title="click to sort" class="headerText">To Date<img
 							alt=" " style="position: relative; top: 4px;"
-							src="/vision/css/dataTable/images/sort_both.png" />&nbsp;&nbsp;
+							src="/awami/css/dataTable/images/sort_both.png" />&nbsp;&nbsp;
 						</th>
 
 					</tr>
@@ -739,7 +739,7 @@ for(Cookie cookie : cookies){
 						<th class="headerText"><input type="checkbox" id="chckHeadWeekOff" /></th>
 						<th title="click to sort" class="headerText">Weekly Off Day<img
 							alt=" " style="position: relative; top: 4px;"
-							src="/vision/css/dataTable/images/sort_both.png" /></th>
+							src="/awami/css/dataTable/images/sort_both.png" /></th>
 						<th title="click to sort" class="headerText">Academic Year<img
 							alt=" " style="position: relative; top: 4px;"
 							src="/awami/css/dataTable/images/sort_both.png" />&nbsp;&nbsp;

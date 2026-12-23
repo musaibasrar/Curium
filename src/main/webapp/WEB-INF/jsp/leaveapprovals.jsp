@@ -480,7 +480,7 @@
 			}
 		}
 		var form1=document.getElementById("form1");
-		form1.action="/vision/HrProcess/leaveApprovals";
+		form1.action="/awami/HrProcess/leaveApprovals";
 		form1.submit();
 	}
 </script>
@@ -593,10 +593,10 @@ for(Cookie cookie : cookies){
 						<th class="headerText"><input type="checkbox" id="chckHead" /></th>
 						<th title="click to sort" class="headerText">Staff Name<img
 							alt=" " style="position: relative; top: 4px;"
-							src="/vision/css/dataTable/images/sort_both.png" /></th>
+							src="/awami/css/dataTable/images/sort_both.png" /></th>
 							<th title="click to sort" class="headerText">Date Of Apply<img
 							alt=" " style="position: relative; top: 4px;"
-							src="/vision/css/dataTable/images/sort_both.png" /></th>
+							src="/awami/css/dataTable/images/sort_both.png" /></th>
 							<th title="click to sort" class="headerText">From Date<img
 							alt=" " style="position: relative; top: 4px;"
 							src="/awami/css/dataTable/images/sort_both.png" /></th>
