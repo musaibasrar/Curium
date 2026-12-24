@@ -109,6 +109,21 @@ public class AttendanceDAO {
 	}
 
 	@Transactional
+	public boolean deleteWeekOffs(List<Integer> weekOffIds) {
+		try {
+			// session.createQuery("delete from Weeklyoff as weeklyoff where weeklyoff.wid IN (:weekOffIds)");
+			weeklyoffRepo.deleteAllById(weekOffIds);
+			return true;
+		} catch (Exception e) {
+			log.error(e.getMessage(), e);
+			e.printStackTrace();
+			TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+		}
+		return false;
+	}
+
+
+	@Transactional
 	public List<Weeklyoff> readListOfWeekOff(String academicYear, int branchId) {
 			List<Weeklyoff> weeklyOff = new ArrayList<>();
 			try{

@@ -11,6 +11,7 @@ import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
+import javax.persistence.Transient;
 
 import org.ideoholic.curium.model.employee.dto.Teacher;
 
@@ -54,5 +55,11 @@ public class Leavedetails implements java.io.Serializable {
 
 	@Column(name = "userid")
 	private Integer userid;
+
+	@Transient
+	private Integer utilizedleaves;
+
+	@Transient
+	private Integer remainingleaves;
 
 }

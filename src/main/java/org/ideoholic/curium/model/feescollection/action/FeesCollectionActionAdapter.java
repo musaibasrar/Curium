@@ -2,6 +2,8 @@ package org.ideoholic.curium.model.feescollection.action;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
@@ -9,6 +11,8 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.ideoholic.curium.dto.ResultResponse;
+import org.ideoholic.curium.model.feescategory.dto.Feescategory;
+import org.ideoholic.curium.model.feescategory.dto.OtherFeecategory;
 import org.ideoholic.curium.model.feescollection.dto.AddFeesCollectionDto;
 import org.ideoholic.curium.model.feescollection.dto.CancelledReceiptsDto;
 import org.ideoholic.curium.model.feescollection.dto.CancelledReceiptsResponseDto;
@@ -55,18 +59,42 @@ public class FeesCollectionActionAdapter {
     @Autowired
     private FeesCollectionService feesCollectionService;
     
+
+    /** Default radio selections on the fees report page. */
+    private static final String DEFAULT_CLASS_SCOPE = "SINGLE";
+    private static final String DEFAULT_FEE_SCOPE = "ALL";
+
     public void getFeesReport() {
+
+        String classScope = valueOrDefault(request.getParameter("classScope"), DEFAULT_CLASS_SCOPE);
+        String feeScope = valueOrDefault(request.getParameter("feeScope"), DEFAULT_FEE_SCOPE);
+
+        // Both lists are loaded into the session when the fees report page is opened
+        @SuppressWarnings("unchecked")
+        List<Classsec> allClasses = (List<Classsec>) httpSession.getAttribute("classdetailslist");
+        @SuppressWarnings("unchecked")
+        List<Feescategory> allFeeCategories = (List<Feescategory>) httpSession.getAttribute("feescategory");
 
         FeesReportDto dto = new FeesReportDto();
         dto.setAcademicYear(request.getParameter("academicyear"));
-        dto.setFeesCat(request.getParameterValues("feescategory"));
-        dto.setAddClass(request.getParameterValues("classsearch"));
         dto.setStudentType(request.getParameter("studenttype"));
-        ResultResponse resultResponse = feesCollectionService.getFeesReport(dto, DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.BRANCHID), DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.CURRENTACADEMICYEAR));
+        dto.setAddClass(feesCollectionService.resolveClassSelection(
+                request.getParameterValues("classsearch"), classScope, allClasses));
+        dto.setFeesCat(feesCollectionService.resolveFeesCategorySelection(
+                request.getParameterValues("feescategory"), feeScope, allFeeCategories));
+
+        ResultResponse resultResponse = feesCollectionService.getFeesReport(dto, httpSession.getAttribute(Constants.BRANCHID).toString(), httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString());
         httpSession.setAttribute("studentfeesreportlist", resultResponse.getResultList());
+
+        // Sent back so the page re-opens with the same selections
         request.setAttribute("selectedClassList", dto.getAddClass());
         request.setAttribute("selectedFeesCategoryList", dto.getFeesCat());
+        request.setAttribute("classScope", classScope);
+        request.setAttribute("feeScope", feeScope);
+    }
 
+    private static String valueOrDefault(String value, String defaultValue) {
+        return (value == null || value.trim().isEmpty()) ? defaultValue : value;
     }
 
     public void undoFeesReceipt() {
@@ -117,6 +145,8 @@ public class FeesCollectionActionAdapter {
         request.setAttribute("studentIdDetails", responseDto.getStudentIdDetails());
         request.setAttribute("dateoffeesDetails", responseDto.getDateOfFeesDetails());
         request.setAttribute("fatherNameDetails", responseDto.getFatherName());
+        request.setAttribute("feesSequenceGroup", responseDto.getFeesSequenceGroupMap());
+        request.setAttribute("feesSequenceOrder", responseDto.getFeesSequenceOrderMap());
     }
 
     public FeesDetailsResponseDto getFeesDetails() {
@@ -321,15 +351,24 @@ public class FeesCollectionActionAdapter {
 
     public void getFeesReportDue() {
 
+        // No default here: bulk concession and print also call this method without a feeScope,
+        // and they must keep using only the ticked fee categories
+        String feeScope = request.getParameter("feeScope");
+        @SuppressWarnings("unchecked")
+        List<Feescategory> allFeeCategories = (List<Feescategory>) httpSession.getAttribute("feescategory");
+
         FeesReportDto dto = new FeesReportDto();
         dto.setAcademicYear(request.getParameter("academicyear"));
-        dto.setFeesCat(request.getParameterValues("feescategory"));
+        dto.setFeesCat(feesCollectionService.resolveFeesCategorySelection(
+                request.getParameterValues("feescategory"), feeScope, allFeeCategories));
         dto.setAddClass(request.getParameterValues("classsearch"));
 
         ResultResponse resultResponse = feesCollectionService.getFeesReportDue(dto, DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.BRANCHID), DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.CURRENTACADEMICYEAR));
         httpSession.setAttribute("studentfeesreportlist", resultResponse.getResultList());
         request.setAttribute("selectedFeesCategoryList", dto.getFeesCat());
         request.setAttribute("selectedClassList", dto.getAddClass());
+        request.setAttribute("deadline", request.getParameter("deadline"));
+        request.setAttribute("feeScope", feeScope);
     }
 
     public void getFeesStampDueReport() {
@@ -561,5 +600,87 @@ public class FeesCollectionActionAdapter {
         													  	
         ResultResponse resultResponse = feesCollectionService.getFeesReportOutsanding(dto, DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.BRANCHID), DataUtil.getSessionAttributeOrElseNull(httpSession, Constants.CURRENTACADEMICYEAR));
         httpSession.setAttribute("studentfeesreportlist", resultResponse.getResultList());
+    }
+	
+	public void getConsolidatedFeesReportDue() {
+
+        String feeScope = request.getParameter("feeScope");
+        @SuppressWarnings("unchecked")
+        List<Feescategory> allFeeCategories = (List<Feescategory>) httpSession.getAttribute("feescategory");
+        @SuppressWarnings("unchecked")
+        List<OtherFeecategory> otherFeeCategories = (List<OtherFeecategory>) httpSession.getAttribute("otherfeescategory");
+
+        FeesReportDto dto = new FeesReportDto();
+        dto.setAcademicYear(request.getParameter("academicyear"));
+        dto.setFeesCat(feesCollectionService.resolveFeesCategorySelection(
+                request.getParameterValues("feescategory"), feeScope, allFeeCategories));
+        dto.setAddClass(request.getParameterValues("classsearch"));
+
+        // FEW: only the ticked other fees categories; otherwise every loaded other fees category
+        List<String> otherFeesCat = new ArrayList<>();
+        if ("FEW".equalsIgnoreCase(feeScope)) {
+            String[] selectedOtherFeesCat = request.getParameterValues("otherfeescategory");
+            if (selectedOtherFeesCat != null) {
+                otherFeesCat.addAll(Arrays.asList(selectedOtherFeesCat));
+            }
+        } else if (otherFeeCategories != null) {
+            for (OtherFeecategory otherFeeCategory : otherFeeCategories) {
+                if (otherFeeCategory != null && otherFeeCategory.getIdfeescategory() != null) {
+                    otherFeesCat.add(String.valueOf(otherFeeCategory.getIdfeescategory()));
+                }
+            }
+        }
+
+        ResultResponse resultResponse = feesCollectionService.getConsolidatedFeesReportDue(dto, otherFeesCat.toArray(new String[0]),
+                httpSession.getAttribute(Constants.BRANCHID).toString(), httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString());
+        httpSession.setAttribute("studentfeesreportlist", resultResponse.getResultList());
+        request.setAttribute("selectedFeesCategoryList", dto.getFeesCat());
+        request.setAttribute("selectedOtherFeesCategoryList", otherFeesCat);
+        request.setAttribute("selectedClassList", dto.getAddClass());
+        request.setAttribute("deadline", request.getParameter("deadline"));
+        request.setAttribute("feeScope", feeScope);
+    }
+	
+	public void getFeesReportDueByStudents() {
+        FeesCollectionService feesCollectionService = new FeesCollectionService(request, response, standardActionAdapter);
+
+        // No default here: bulk concession and print also call this method without a feeScope,
+        // and they must keep using only the ticked fee categories
+        String feeScope = request.getParameter("feeScope");
+        @SuppressWarnings("unchecked")
+        List<Feescategory> allFeeCategories = (List<Feescategory>) httpSession.getAttribute("feescategory");
+
+        FeesReportDto dto = new FeesReportDto();
+        dto.setAcademicYear(request.getParameter("academicyear"));
+        dto.setFeesCat(feesCollectionService.resolveFeesCategorySelection(
+                request.getParameterValues("feescategory"), feeScope, allFeeCategories));
+        dto.setAddClass(request.getParameterValues("classsearch"));
+        String[] checkedStudentIds = request.getParameterValues("studentIDs");
+        
+        ResultResponse resultResponse = feesCollectionService.getFeesReportDueByStudents(dto, checkedStudentIds, httpSession.getAttribute(BRANCHID).toString(), httpSession.getAttribute(CURRENTACADEMICYEAR).toString());
+
+        // Print / print slip: keep only the students ticked in the report (studentIDs = student sid).
+        // Search and bulk concession still get the full list.
+        List<StudentFeesReport> studentFeesReportList = resultResponse.getResultList();
+
+        
+            List<String> selectedStudentIds = checkedStudentIds != null ? Arrays.asList(checkedStudentIds) : new ArrayList<String>();
+            List<StudentFeesReport> selectedStudentFeesReportList = new ArrayList<>();
+            if (studentFeesReportList != null) {
+                for (StudentFeesReport studentFeesReport : studentFeesReportList) {
+                    if (studentFeesReport != null && studentFeesReport.getParents() != null
+                            && studentFeesReport.getParents().getStudent() != null
+                            && selectedStudentIds.contains(String.valueOf(studentFeesReport.getParents().getStudent().getSid()))) {
+                        selectedStudentFeesReportList.add(studentFeesReport);
+                    }
+                }
+            }
+            studentFeesReportList = selectedStudentFeesReportList;
+
+        httpSession.setAttribute("studentfeesreportlist", studentFeesReportList);
+        request.setAttribute("selectedFeesCategoryList", dto.getFeesCat());
+        request.setAttribute("selectedClassList", dto.getAddClass());
+        request.setAttribute("deadline", request.getParameter("deadline"));
+        request.setAttribute("feeScope", feeScope);
     }
 }

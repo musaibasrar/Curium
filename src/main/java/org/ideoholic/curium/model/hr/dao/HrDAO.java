@@ -1,6 +1,7 @@
 package org.ideoholic.curium.model.hr.dao;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.transaction.Transactional;
@@ -40,7 +41,7 @@ public class HrDAO {
 
     @Autowired
     private LeaveDetailsRepository leaveDetailsRepository;
-
+	
     @Autowired
     private LeaveApplicationRepository leaveApplicationRepository;
 
@@ -137,11 +138,39 @@ public class HrDAO {
         } catch (Exception hibernateException) {
             log.error(hibernateException.getMessage(), hibernateException);
             hibernateException.printStackTrace();
-
+            
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
         }
         return leaveDetailsList;
 
+    }
+    
+    @Transactional
+    public List<Leaveapplication> getLeaveApplications(int teacherId, String academicYear) {
+        List<Leaveapplication> listLeaveApplication = new ArrayList<Leaveapplication>();
+        try {
+            // session.createQuery("from Leaveapplication where idteacher = :teacherId and academicyear = :academicYear").list();
+            listLeaveApplication = leaveApplicationRepository.findByTeacherTidAndAcademicyear(teacherId, academicYear);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            e.printStackTrace();
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+        return listLeaveApplication;
+    }
+
+    @Transactional
+    public List<Leaveapplication> leaveApprovals(String academicYear, Date fromDate, Date toDate, int branchId) {
+        List<Leaveapplication> listLeaveApplication = new ArrayList<Leaveapplication>();
+        try {
+            // session.createQuery("from Leaveapplication where branchid = :branchId [and academicyear = :academicYear] [and fromdate >= :fromDate] [and todate <= :toDate]").list();
+            listLeaveApplication = leaveApplicationRepository.findLeaveApprovals(academicYear, fromDate, toDate, branchId);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            e.printStackTrace();
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+        return listLeaveApplication;
     }
 
     @Transactional
@@ -618,6 +647,34 @@ public class HrDAO {
         } catch (Exception e) {
             log.error(e.getMessage(), e);
             e.printStackTrace();
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+        return false;
+    }
+    
+    @Transactional
+    public List<Leavedetails> getLeaveAssignments(int teacherId, String academicYear, int branchId) {
+        List<Leavedetails> assignments = new ArrayList<>();
+        try {
+            // session.createQuery("from Leavedetails where idteacher = :teacherId and academicyear = :academicYear and branchid = :branchId").list();
+            assignments = leaveDetailsRepository.findByTeacherTidAndAcademicyearAndBranchid(teacherId, academicYear, branchId);
+        } catch (Exception e) {
+            log.error(e.getMessage(), e);
+            e.printStackTrace();
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+        }
+        return assignments;
+    }
+
+    @Transactional
+    public boolean deleteAssignedLeaves(List<Integer> ids) {
+        try {
+            // session.createQuery("delete from Leavedetails where idleavedetails IN (:ids)");
+            leaveDetailsRepository.deleteAllById(ids);
+            return true;
+        } catch (Exception hibernateException) {
+            log.error(hibernateException.getMessage(), hibernateException);
+            hibernateException.printStackTrace();
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
         }
         return false;

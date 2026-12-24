@@ -55,6 +55,7 @@ public class SmsActionAdapter {
         SendSMSDto dto = new SendSMSDto();
         String[] studentIds = request.getParameterValues("studentIDs");
         dto.setFeesIds(request.getParameterValues("feescategory"));
+        dto.setOtherFeesIds(request.getParameterValues("otherfeescategory"));
         dto.setStudentIds(studentIds);
         dto.setMessage(request.getParameter("deadline"));
         dto.setStudentFeesReportList((List<StudentFeesReport>) httpSession.getAttribute("studentfeesreportlist"));
@@ -83,5 +84,18 @@ public class SmsActionAdapter {
         ResultResponse result = smsService.sendAllSMS(dto, httpSession.getAttribute("branchid").toString());
 
         return result.isSuccess();
+    }
+    
+    public boolean sendSMSFeesDueReminderWithFeesCat() {
+        SmsService smsService = new SmsService(request,response);
+        SendSMSDto dto = new SendSMSDto();
+        String[] studentIds = request.getParameterValues("studentIDs");
+        dto.setFeesIds(request.getParameterValues("feescategory"));
+        dto.setStudentIds(studentIds);
+        dto.setMessage(request.getParameter("deadline"));
+        dto.setStudentFeesReportList((List<StudentFeesReport>) httpSession.getAttribute("studentfeesreportlist"));
+        ResultResponse result = smsService.sendSMSFeesDueReminderWithFeesCat(dto);
+
+       return  result.isSuccess();
     }
 }

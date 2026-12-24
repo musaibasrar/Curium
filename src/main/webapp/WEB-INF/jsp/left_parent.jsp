@@ -19,7 +19,7 @@
         <script src="/school/js/datePicker/ui/jquery-ui-timepicker-addon.js"></script>
         <link href="/school/css/notification/jquery.jnotify.css" rel="stylesheet" type="text/css" />
         <script src="/school/js/notification/jquery.jnotify.js" type="text/javascript"></script>
-		<link rel="stylesheet" href="/school/css/font-awesome.css">
+		<link rel="stylesheet" href="/school/css/font-awesome.min.css">
         <script type="text/javascript">
             var get;
             function getdata1() {

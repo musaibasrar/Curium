@@ -93,8 +93,16 @@ public class FeesDetailsAction {
 	@PostMapping("/printDataForFeesReportdue")
 	public String printFeesReportDueData() {
 		
-		 feesCollectionActionAdapter.getFeesReportDue();
+		 feesCollectionActionAdapter.getFeesReportDueByStudents();
 			return "printfeesDueReportdetails";
+		
+	}
+	
+	@PostMapping("/printDataForFeesReportdueSlip")
+	public String printFeesReportDueDataSlip() {
+		
+		 feesCollectionActionAdapter.getFeesReportDueByStudents();
+			return "printfeesDueReportSlip";
 		
 	}
 	

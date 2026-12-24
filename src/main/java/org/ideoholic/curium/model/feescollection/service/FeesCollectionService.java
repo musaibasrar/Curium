@@ -14,10 +14,14 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -76,10 +80,10 @@ import org.ideoholic.curium.model.user.dto.Login;
 import org.ideoholic.curium.util.Constants;
 import org.ideoholic.curium.util.DataUtil;
 import org.ideoholic.curium.util.DateUtil;
+import org.ideoholic.curium.util.FeeSequenceUtil;
 import org.ideoholic.curium.util.NumberToWord;
 import org.ideoholic.curium.util.PropertiesUtil;
 import org.springframework.stereotype.Service;
-import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -92,7 +96,7 @@ import lombok.extern.slf4j.Slf4j;
 public class FeesCollectionService {
 
 	private final StandardService standardService;
-	
+
 	private final StudentDetailsDAO studentDetailsDao;
 	
 	private final SmsService smsService;
@@ -115,7 +119,8 @@ public class FeesCollectionService {
 	private final HttpServletResponse response;
 	private final HttpSession httpSession;
 
-
+	private static final String SCOPE_ALL = "ALL";
+	
 	public Feescollection add(Feesdetails feesdetails) {
 
 		Feescollection feescollection = new Feescollection();
@@ -271,17 +276,28 @@ public class FeesCollectionService {
 	
 			}
 			 }
-			//request.setAttribute("admnoDetails", request.getParameter("admno"));
-			result.setPreviousYearFeesMap(feesMapPreviousYear);
-			//result.setPreviousYear(previousYear);
-			result.setFeesMap(feesMap);
-			result.setStudentNameDetails(dto.getStudentName());
-			result.setAdmNoDetails(dto.getAdmissionNo());
-			result.setClassAndSecDetails(dto.getClassAndSec());
-			result.setStudentIdDetails(dto.getStudentId());
-			result.setDateOfFeesDetails(dto.getDateOfFees());
-			result.setFatherName(dto.getFatherName());
-			result.setSuccess(true);
+		// sequence (month-wise / exam-wise) of the outstanding fee categories, used to enforce sequential selection
+		Map<Integer,String> feesSequenceGroupMap = new HashMap<Integer, String>();
+		Map<Integer,Integer> feesSequenceOrderMap = new HashMap<Integer, Integer>();
+		Map<Integer,Integer> sequenceOrders = getFeesSequenceOrders(feesstructure);
+		for (Studentfeesstructure singleFeesStructure : feesMap.keySet()) {
+			String feesCategoryName = singleFeesStructure.getFeescategory() != null ? singleFeesStructure.getFeescategory().getFeescategoryname() : null;
+			feesSequenceGroupMap.put(singleFeesStructure.getSfsid(), FeeSequenceUtil.getSequenceGroup(feesCategoryName));
+			feesSequenceOrderMap.put(singleFeesStructure.getSfsid(), sequenceOrders.containsKey(singleFeesStructure.getSfsid()) ? sequenceOrders.get(singleFeesStructure.getSfsid()) : -1);
+		}
+		result.setFeesSequenceGroupMap(feesSequenceGroupMap);
+		result.setFeesSequenceOrderMap(feesSequenceOrderMap);
+		//request.setAttribute("admnoDetails", request.getParameter("admno"));
+		result.setPreviousYearFeesMap(feesMapPreviousYear);
+		//result.setPreviousYear(previousYear);
+		result.setFeesMap(feesMap);
+		result.setStudentNameDetails(dto.getStudentName());
+		result.setAdmNoDetails(dto.getAdmissionNo());
+		result.setClassAndSecDetails(dto.getClassAndSec());
+		result.setStudentIdDetails(dto.getStudentId());
+		result.setDateOfFeesDetails(dto.getDateOfFees());
+		result.setFatherName(dto.getFatherName());
+		result.setSuccess(true);
 		}
 		return result;
 	}
@@ -295,6 +311,7 @@ public class FeesCollectionService {
 		if (currentAcademicYear != null) {
 
 			String sid = dto.getStudentId();
+			Student student = studentDetailsDao.readUniqueObject(DataUtil.parseInt(sid));
 			String[] amountPaying = dto.getAmountPaying();
 			Long fineAmount = DataUtil.parseLong(dto.getFineAmount());
 			Long miscAmount = DataUtil.parseLong(dto.getMiscAmount());
@@ -319,43 +336,43 @@ public class FeesCollectionService {
 				chequeNoVoucherNarration = " cheque number: " + chequeNo + " , Amount clearance date: " + chequeDate;
 				paymentType = "Cheque";
 			}
-
-			// End Payment Details
-			if (studentSfsIds != null || miscAmount != 0 || fineAmount != 0) {
-				Student student = studentDetailsDao.readUniqueObject(DataUtil.parseInt(sid));
-				// create receipt information
-				receiptInfo.setAcademicyear(dto.getAcademicYear());
-				receiptInfo.setDate(DateUtil.indiandateParser(dto.getDateOfFeesDetails()));
-				receiptInfo.setStudent(student);
-				receiptInfo.setBranchid(Integer.parseInt(branchId));
-				receiptInfo.setUserid(Integer.parseInt(userId));
-				receiptInfo.setClasssec(dto.getClassAndSecDetails());
-				Long grantTotal = 0l;
-
-				/* feesCollectionDAO.createReceipt(receiptInfo); */
-				if (studentSfsIds != null) {
-					for (String studentSfsId : studentSfsIds) {
-						Feescollection feesCollect = new Feescollection();
-						String[] studentSfsIdamount = studentSfsId.split("_");
-
-						List<Studentfeesstructure> studentFeesStructure = studentDetailsDao.getStudentFeesStructureDetails(DataUtil.parseInt(studentSfsIdamount[0]));
-						if (!CollectionUtils.isEmpty(studentFeesStructure)) {
-							feesCollect.setStudentFeeStructure(studentFeesStructure.get(0));
-						}
-
-						feesCollect.setAmountpaid(DataUtil.parseLong(amountPaying[Integer.parseInt(studentSfsIdamount[1])]));
-						feesCollect.setStudent(student);
-						feesCollect.setFine(0L);
-						feesCollect.setDate(DateUtil.indiandateParser(dto.getDateOfFeesDetails()));
-						feesCollect.setAcademicyear(dto.getAcademicYear());
-						// feesCollect.setReceiptnumber(receiptInfo.getReceiptnumber());
-						feesCollect.setBranchid(Integer.parseInt(branchId));
-						feesCollect.setUserid(Integer.parseInt(userId));
-						feescollection.add(feesCollect);
-
-						String[] totalAmount = studentSfsId.split("_");
-						grantTotal += DataUtil.parseLong(amountPaying[Integer.parseInt(totalAmount[1])]);
-					}
+				
+		//End Payment Details
+		
+		// month-wise / exam-wise fee categories must be selected in sequence
+		if(studentSfsIds!=null && !isSequentialFeesSelection(sid, dto.getAcademicYear(), studentSfsIds)) {
+			return receiptInfo;
+		}
+		
+		if(studentSfsIds!=null || miscAmount!=0 || fineAmount!=0){
+			
+			// create receipt information
+			receiptInfo.setAcademicyear(dto.getAcademicYear());
+			receiptInfo.setDate(DateUtil.indiandateParser(dto.getDateOfFeesDetails()));
+			receiptInfo.setStudent(student);
+			receiptInfo.setBranchid(Integer.parseInt(branchId));
+			receiptInfo.setUserid(Integer.parseInt(userId));
+			receiptInfo.setClasssec(dto.getClassAndSecDetails());
+			Long grantTotal = 0l;
+			
+			/* new feesCollectionDAO().createReceipt(receiptInfo); */
+			if(studentSfsIds!=null) {
+				for (int i = 0; i < studentSfsIds.length; i++) {
+					Feescollection feesCollect = new Feescollection();
+					String[] studentSfsIdamount = studentSfsIds[i].split("_");
+					feesCollect.setSfsid(DataUtil.parseInt(studentSfsIdamount[0]));
+					feesCollect.setAmountpaid(DataUtil.parseLong(amountPaying[Integer.parseInt(studentSfsIdamount[1])]));
+					feesCollect.setSid(DataUtil.parseInt(sid));
+					feesCollect.setFine(Long.parseLong("0"));
+					feesCollect.setDate(DateUtil.indiandateParser(dto.getDateOfFeesDetails()));
+					feesCollect.setAcademicyear(dto.getAcademicYear());
+					//feesCollect.setReceiptnumber(receiptInfo.getReceiptnumber());
+					feesCollect.setBranchid(Integer.parseInt(branchId));
+					feesCollect.setUserid(Integer.parseInt(userId));
+					feescollection.add(feesCollect);
+					
+					String[] totalAmount = studentSfsIds[i].split("_");
+					grantTotal+=DataUtil.parseLong(amountPaying[Integer.parseInt(totalAmount[1])]);
 				}
 				receiptInfo.setPaymenttype(paymentType);
 				receiptInfo.setFine(fineAmount);
@@ -476,11 +493,62 @@ public class FeesCollectionService {
 
 			}
 		}
+		}
 		return receiptInfo;
 	}
 
+	private boolean isSequentialFeesSelection(String sid, String academicYear, String[] studentSfsIds) {
+		Set<Integer> selectedSfsIds = new HashSet<Integer>();
+		for (String studentSfsId : studentSfsIds) {
+			selectedSfsIds.add(DataUtil.parseInt(studentSfsId.split("_")[0]));
+		}
+		
+		Map<Integer,String> outstandingFees = new LinkedHashMap<Integer, String>();
+		List<Studentfeesstructure> feesstructure = studentDetailsDao.getStudentFeesStructure(DataUtil.parseInt(sid), academicYear);
+		for (Studentfeesstructure singleFeesStructure : feesstructure) {
+			Long totalDueAmount = singleFeesStructure.getFeesamount() - singleFeesStructure.getFeespaid() - singleFeesStructure.getConcession() - singleFeesStructure.getWaiveoff();
+			if(totalDueAmount>0 && singleFeesStructure.getFeescategory() != null) {
+				outstandingFees.put(singleFeesStructure.getSfsid(), singleFeesStructure.getFeescategory().getFeescategoryname());
+			}
+		}
+		
+		String error = FeeSequenceUtil.validateSequentialSelection(outstandingFees, getFeesSequenceOrders(feesstructure), selectedSfsIds);
+		if(error != null) {
+			request.setAttribute("feessequenceerror", error);
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Sequence order (sfsid -> order) of the student's fee categories. All the categories (paid and due) are
+	 * taken in their insertion order (idfeescategory) so that the first inserted month-wise category of each
+	 * fee type decides the starting month of that fee type.
+	 */
+	private Map<Integer,Integer> getFeesSequenceOrders(List<Studentfeesstructure> feesstructure) {
+		List<Studentfeesstructure> insertionOrder = new ArrayList<Studentfeesstructure>(feesstructure);
+		Collections.sort(insertionOrder, new Comparator<Studentfeesstructure>() {
+			@Override
+			public int compare(Studentfeesstructure first, Studentfeesstructure second) {
+				int result = Integer.compare(first.getFeescategory().getIdfeescategory() != null ? first.getFeescategory().getIdfeescategory() : 0,
+						second.getFeescategory().getIdfeescategory() != null ? second.getFeescategory().getIdfeescategory() : 0);
+				return result != 0 ? result : Integer.compare(first.getSfsid(), second.getSfsid());
+			}
+		});
+		
+		Map<Integer,String> feesCategories = new LinkedHashMap<Integer, String>();
+		for (Studentfeesstructure singleFeesStructure : insertionOrder) {
+			if(singleFeesStructure.getFeescategory() != null) {
+				feesCategories.put(singleFeesStructure.getSfsid(), singleFeesStructure.getFeescategory().getFeescategoryname());
+			}
+		}
+		return FeeSequenceUtil.getSequenceOrders(feesCategories);
+	}
+
 	private FeesDetailsResponseDto getFeesDetails(String sid, String academicYear) {
-		FeesDetailsResponseDto result = new FeesDetailsResponseDto();
+		
+	    FeesDetailsResponseDto result = FeesDetailsResponseDto.builder().build();
+
 		try {
 			Integer id = Integer.parseInt(sid);
 			
@@ -619,54 +687,58 @@ public class FeesCollectionService {
 	        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
 			String todaysDate = formatter.format(now);
 			
-			if(strReceiptId !=null && strJournalId !=null ) {
-				
-				int receiptId = DataUtil.parseInt(strReceiptId);
-				int journalId = DataUtil.parseInt(strJournalId);
-			
-			// Cancel Voucher
+			int receiptId = DataUtil.parseInt(strReceiptId);
+			int journalId = DataUtil.parseInt(strJournalId);
 
+			String updateReceiptDrAccount = null;
+			String updateReceiptCrAccount = null;
+			String cancelReceiptVoucher = null;
+			String updateJournalDrAccount = null;
+			String updateJournalCrAccount = null;
+			String cancelJournalVoucher = null;
+
+			// Cancel Receipt Voucher
+			if (receiptId > 0) {
 				VoucherEntrytransactions receiptVoucherTransaction = accountDao.getVoucherDetails(String.valueOf(receiptId));
-				
-			
-				String updateReceiptDrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+receiptVoucherTransaction.getDramount()+" where accountdetailsid="+receiptVoucherTransaction.getDraccountid();
-				String updateReceiptCrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+receiptVoucherTransaction.getCramount()+" where accountdetailsid="+receiptVoucherTransaction.getCraccountid();
+				if (receiptVoucherTransaction != null) {
+					updateReceiptDrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+receiptVoucherTransaction.getDramount()+" where accountdetailsid="+receiptVoucherTransaction.getDraccountid();
+					Accountdetails accountDetailsCr = accountDao.getAccountDetails(receiptVoucherTransaction.getCraccountid());
+					if(accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==4) {
+						updateReceiptCrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+receiptVoucherTransaction.getCramount()+" where accountdetailsid="+receiptVoucherTransaction.getCraccountid();
+					}else {
+						updateReceiptCrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+receiptVoucherTransaction.getCramount()+" where accountdetailsid="+receiptVoucherTransaction.getCraccountid();
+					}
+					cancelReceiptVoucher = "update VoucherEntrytransactions set cancelvoucher='yes', vouchercancellationdate='"+todaysDate+"' where transactionsid="+receiptId;
+				}
+			}
 
-				String cancelReceiptVoucher = "update VoucherEntrytransactions set cancelvoucher='yes', vouchercancellationdate='"+todaysDate+"' where transactionsid="+receiptId;
-				
-			
+			// Cancel Journal Voucher - only when a journal voucher exists (not empty / zero)
+			if (journalId > 0) {
 				VoucherEntrytransactions journalVoucherTransaction = accountDao.getVoucherDetails(String.valueOf(journalId));
-				
-				// Dr
-				Accountdetails accountDetailsDr = accountDao.getAccountDetails(journalVoucherTransaction.getDraccountid());
-				String updateJournalDrAccount= null;
-				if(accountDetailsDr.getAccountGroupMaster().getAccountgroupid()==1 || accountDetailsDr.getAccountGroupMaster().getAccountgroupid()==5) {
-					updateJournalDrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+journalVoucherTransaction.getDramount()+" where accountdetailsid="+journalVoucherTransaction.getDraccountid();
-				}else {
-					updateJournalDrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+journalVoucherTransaction.getDramount()+" where accountdetailsid="+journalVoucherTransaction.getDraccountid();
+				if (journalVoucherTransaction != null) {
+					// Dr
+					Accountdetails accountDetailsDr = accountDao.getAccountDetails(journalVoucherTransaction.getDraccountid());
+					if(accountDetailsDr.getAccountGroupMaster().getAccountgroupid()==1 || accountDetailsDr.getAccountGroupMaster().getAccountgroupid()==5) {
+						updateJournalDrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+journalVoucherTransaction.getDramount()+" where accountdetailsid="+journalVoucherTransaction.getDraccountid();
+					}else {
+						updateJournalDrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+journalVoucherTransaction.getDramount()+" where accountdetailsid="+journalVoucherTransaction.getDraccountid();
+					}
+
+					//Cr
+					Accountdetails accountDetailsCr = accountDao.getAccountDetails(journalVoucherTransaction.getCraccountid());
+					if(accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==2 || accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==3 || accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==4) {
+						updateJournalCrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+journalVoucherTransaction.getCramount()+" where accountdetailsid="+journalVoucherTransaction.getCraccountid();
+					}else {
+						updateJournalCrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+journalVoucherTransaction.getCramount()+" where accountdetailsid="+journalVoucherTransaction.getCraccountid();
+					}
+
+					cancelJournalVoucher = "update VoucherEntrytransactions set cancelvoucher='yes', vouchercancellationdate='"+todaysDate+"' where transactionsid="+journalId;
 				}
-				
-				//Cr
-				
-				Accountdetails accountDetailsCr = accountDao.getAccountDetails(journalVoucherTransaction.getCraccountid());
-				String updateJournalCrAccount= null;
-				
-				if(accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==2 || accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==3 || accountDetailsCr.getAccountGroupMaster().getAccountgroupid()==4) {
-					updateJournalCrAccount="update Accountdetailsbalance set currentbalance=currentbalance-"+journalVoucherTransaction.getCramount()+" where accountdetailsid="+journalVoucherTransaction.getCraccountid();
-				}else {
-					updateJournalCrAccount="update Accountdetailsbalance set currentbalance=currentbalance+"+journalVoucherTransaction.getCramount()+" where accountdetailsid="+journalVoucherTransaction.getCraccountid();
-				}
-				
-				String cancelJournalVoucher = "update VoucherEntrytransactions set cancelvoucher='yes', vouchercancellationdate='"+todaysDate+"' where transactionsid="+journalId;
-				
-			
+			}
 			// End Cancel Voucher
+
 			result = feesDetailsDao.cancelFeesReceipt(feesReceiptId, feesCollection, updateReceiptDrAccount, updateReceiptCrAccount, cancelReceiptVoucher,
 					updateJournalDrAccount, updateJournalCrAccount, cancelJournalVoucher);
-		}else {
-			result = feesDetailsDao.cancelFeesReceipt(feesReceiptId, feesCollection, null, null, null,
-					null, null, null);
-		}
 
 			resultResponse.setSuccess(result);
 		}
@@ -1082,83 +1154,142 @@ public class FeesCollectionService {
 	public ResultResponse exportDataForStudentsFeesReport(StudentFeesDto dto) {
 
 		ResultResponse result = ResultResponse.builder().build();
-		
-		try {
+
+		try (XSSFWorkbook workbook = new XSSFWorkbook()) {
 
 			List<StudentFeesReport> studentFeesReportList = dto.getStudentFeesReportList();
-			
-			// Creating an excel file
-			XSSFWorkbook workbook = new XSSFWorkbook();
 			XSSFSheet sheet = workbook.createSheet("ListOfStudents");
-			Map<String, Object[]> data = new HashMap<String, Object[]>();
-			Map<String, Object[]> headerData = new HashMap<String, Object[]>();
-			headerData.put("Header",
-					new Object[] { "UID", "Admission Number","Student Name", "Class & Sec","Father Name", "Contact Number", "Fees Details", "Total Due Summary", "Total Fees Summary"});
-			int i = 1;
+
+			// Pass 1: Collect all unique fee category names in insertion order for dynamic columns
+			Set<String> feeCategoryColumns = new LinkedHashSet<>();
 			for (StudentFeesReport studentFeesReport : studentFeesReportList) {
-				
 				List<Studentfeesstructure> sfs = studentFeesReport.getStudentFeesStructure();
-				String feesDetails = "";
-				Long dueAmount = 0l;
-				Long totalAmount = 0l;
-				
-				for (Studentfeesstructure studentFee : sfs) {
-					Long feesDue = studentFee.getFeesamount()-studentFee.getFeespaid() - studentFee.getConcession() - studentFee.getWaiveoff();
-					Long feesTotal = studentFee.getFeesamount() - studentFee.getConcession() - studentFee.getWaiveoff();
-					dueAmount = dueAmount+studentFee.getFeesamount()-studentFee.getFeespaid()-studentFee.getConcession()-studentFee.getWaiveoff();
-					totalAmount = totalAmount+studentFee.getFeesamount()-studentFee.getConcession()-studentFee.getWaiveoff();
-					feesDetails=feesDetails+studentFee.getFeescategory().getFeescategoryname()+":"+feesDue+"/"+feesTotal+"\n";
+				if (sfs != null) {
+					for (Studentfeesstructure studentFee : sfs) {
+						feeCategoryColumns.add(studentFee.getFeescategory().getFeescategoryname());
+					}
 				}
-				
-				data.put(Integer.toString(i),
-						new Object[] { DataUtil.emptyString(studentFeesReport.getParents().getStudent().getStudentexternalid()),  DataUtil.emptyString(studentFeesReport.getParents().getStudent().getAdmissionnumber()),
-								 DataUtil.emptyString(studentFeesReport.getParents().getStudent().getName()),
-								 DataUtil.emptyString(studentFeesReport.getParents().getStudent().getClassstudying().replace("--", " ")),
-								 DataUtil.emptyString(studentFeesReport.getParents().getFathersname()),
-								 DataUtil.emptyString(studentFeesReport.getParents().getContactnumber()),
-								 DataUtil.emptyString(feesDetails),
-								 String.valueOf(dueAmount),
-								 String.valueOf(totalAmount) });
-				i++;
+
+				List<Studentotherfeesstructure> otherSfs = studentFeesReport.getStudentOtherFeesStructure();
+				if (otherSfs != null) {
+					for (Studentotherfeesstructure otherFee : otherSfs) {
+						feeCategoryColumns.add(otherFee.getOtherfeescategory().getFeescategoryname() + " (Other)");
+					}
+				}
 			}
-			
+
+			// Build dynamic header list
+			List<Object> headers = new ArrayList<>();
+			headers.add("UID");
+			headers.add("Admission Number");
+			headers.add("Student Name");
+			headers.add("Class & Sec");
+			headers.add("Father Name");
+			headers.add("Contact Number");
+			headers.addAll(feeCategoryColumns);
+			headers.add("Total Paid Summary");
+			headers.add("Total Due Summary");
+			headers.add("Total Fees Summary");
+
+			// Pass 2: Build student rows with each fee category's due amount in its own column
+			List<Object[]> rows = new ArrayList<>();
+			for (StudentFeesReport studentFeesReport : studentFeesReportList) {
+
+				Map<String, Long> categoryDueMap = new HashMap<>();
+				long paidAmount = 0L;
+				long dueAmount = 0L;
+				long totalAmount = 0L;
+
+				List<Studentfeesstructure> sfs = studentFeesReport.getStudentFeesStructure();
+				if (sfs != null) {
+					for (Studentfeesstructure studentFee : sfs) {
+						long feesTotal = studentFee.getFeesamount() - studentFee.getConcession() - studentFee.getWaiveoff();
+						long feesPaid = studentFee.getFeespaid();
+						long feesDue = feesTotal - feesPaid;
+						paidAmount += feesPaid;
+						dueAmount += feesDue;
+						totalAmount += feesTotal;
+
+						String categoryName = studentFee.getFeescategory().getFeescategoryname();
+						categoryDueMap.merge(categoryName, feesDue, Long::sum);
+					}
+				}
+
+				// Other fees: only filled by the consolidated fees due report
+				List<Studentotherfeesstructure> otherSfs = studentFeesReport.getStudentOtherFeesStructure();
+				if (otherSfs != null) {
+					for (Studentotherfeesstructure otherFee : otherSfs) {
+						long feesTotal = toLong(otherFee.getFeesamount()) - toLong(otherFee.getConcession()) - toLong(otherFee.getWaiveoff());
+						long feesPaid = toLong(otherFee.getFeespaid());
+						long feesDue = feesTotal - feesPaid;
+						paidAmount += feesPaid;
+						dueAmount += feesDue;
+						totalAmount += feesTotal;
+
+						String otherCategoryName = otherFee.getOtherfeescategory().getFeescategoryname() + " (Other)";
+						categoryDueMap.merge(otherCategoryName, feesDue, Long::sum);
+					}
+				}
+
+				List<Object> rowData = new ArrayList<>();
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getStudent().getStudentexternalid()));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getStudent().getAdmissionnumber()));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getStudent().getName()));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getStudent().getClassstudying().replace("--", " ")));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getFathersname()));
+				rowData.add(DataUtil.emptyString(studentFeesReport.getParents().getContactnumber()));
+
+				// Add due amount for each dynamic fee category column (0 if not applicable to this student)
+				for (String category : feeCategoryColumns) {
+					rowData.add(categoryDueMap.getOrDefault(category, 0L));
+				}
+
+				rowData.add(paidAmount);
+				rowData.add(dueAmount);
+				rowData.add(totalAmount);
+
+				rows.add(rowData.toArray());
+			}
+
+			// Write header row
 			Row headerRow = sheet.createRow(0);
-			Object[] objArrHeader = headerData.get("Header");
-			int cellnum1 = 0;
-			for (Object obj : objArrHeader) {
-				Cell cell = headerRow.createCell(cellnum1++);
-				if (obj instanceof String)
+			int headerCellNum = 0;
+			for (Object obj : headers) {
+				Cell cell = headerRow.createCell(headerCellNum++);
+				if (obj instanceof String) {
 					cell.setCellValue((String) obj);
-			}
-			Set<String> keyset = data.keySet();
-			int rownum = 1;
-			for (String key : keyset) {
-				Row row = sheet.createRow(rownum++);
-				Object[] objArr = data.get(key);
-				int cellnum = 0;
-				for (Object obj : objArr) {
-					Cell cell = row.createCell(cellnum++);
-					if (obj instanceof Date)
-						cell.setCellValue((Date) obj);
-					else if (obj instanceof Boolean)
-						cell.setCellValue((Boolean) obj);
-					else if (obj instanceof String)
-						cell.setCellValue((String) obj);
-					else if (obj instanceof Double)
-						cell.setCellValue((Double) obj);
 				}
 			}
-				
-				FileOutputStream out = new FileOutputStream(new File(System.getProperty("java.io.tmpdir")+"/studentsfeesreport.xlsx"));
+
+			// Write data rows
+			int rowNum = 1;
+			for (Object[] objArr : rows) {
+				Row row = sheet.createRow(rowNum++);
+				int cellNum = 0;
+				for (Object obj : objArr) {
+					Cell cell = row.createCell(cellNum++);
+					if (obj instanceof Date) {
+						cell.setCellValue((Date) obj);
+					} else if (obj instanceof Boolean) {
+						cell.setCellValue((Boolean) obj);
+					} else if (obj instanceof String) {
+						cell.setCellValue((String) obj);
+					} else if (obj instanceof Number) {
+						cell.setCellValue(((Number) obj).doubleValue());
+					}
+				}
+			}
+
+			try (FileOutputStream out = new FileOutputStream(new File(System.getProperty("java.io.tmpdir") + "/studentsfeesreport.xlsx"))) {
 				workbook.write(out);
-				out.close();
-				result.setSuccess(true);
-			
+			}
+			result.setSuccess(true);
+
 		} catch (Exception e) {
 			e.printStackTrace();
+			result.setSuccess(false);
 		}
-		result.setSuccess(false);
-		// getFile(name, path);
+
 		return result;
 	}
 
@@ -2425,12 +2556,60 @@ public class FeesCollectionService {
 		
 		//Get Students
 		
+		List<Parents> searchStudentList = searchFeesReportDueStudents(dto, branchId);
+		//End Students
+		
+		
+		if(currentAcademicYear!=null){
+			
+			List<StudentFeesReport> studentFeesReportList = new ArrayList<StudentFeesReport>();
+			
+			for (Parents parents : searchStudentList) {
+				
+				StudentFeesReport studentFeesReport = new StudentFeesReport();
+				
+				long id = parents.getStudent().getSid();
+				
+				List<Integer> feesCatList = new ArrayList<>(); 
+				for (String feescat : feesCat) {
+					feesCatList.add(Integer.parseInt(feescat));
+				}
+				List<Studentfeesstructure> feesstructureMain = studentDetailsDao.getStudentFeesStructurebyFeesCategory((int)id,feesCatList);
+				List<Studentfeesstructure> feesStructure = new ArrayList<Studentfeesstructure>();
+				
+				for (Studentfeesstructure studentFeesStructure : feesstructureMain) {
+					Long dueAmount =0l;
+					dueAmount = dueAmount+(studentFeesStructure.getFeesamount()-studentFeesStructure.getFeespaid()-studentFeesStructure.getConcession()-studentFeesStructure.getWaiveoff());
+					if(dueAmount>0) {
+						feesStructure.add(studentFeesStructure);
+					}
+				}
+				
+				if (feesStructure.size() > 0) {
+					
+					studentFeesReport.setParents(parents);
+					studentFeesReport.setStudentFeesStructure(feesStructure);
+					
+					studentFeesReportList.add(studentFeesReport);
+					
+				}
+			}
+
+			result.setResultList(studentFeesReportList);
+			result.setSuccess(true);
+		}
+		return result;
+	  }
+
+	/** Active students of the selected classes, shared by the fees due and consolidated fees due reports. */
+	private List<Parents> searchFeesReportDueStudents(FeesReportDto dto, String branchId) {
 		List<Parents> searchStudentList = new ArrayList<Parents>();
 		
 		if(branchId!=null){
 		
 		String queryMain = "From Parents as parents where";
-		String[] addClass = dto.getAddClass();
+		// No class selected: no students (avoids a NullPointerException when nothing is ticked)
+		String[] addClass = dto.getAddClass() != null ? dto.getAddClass() : new String[0];
 		StringBuffer conClassStudying = new StringBuffer();
 
 			int i = 0;
@@ -2475,51 +2654,11 @@ public class FeesCollectionService {
 		}
 		
 	}
-		//End Students
-		
-		
-		if(currentAcademicYear!=null){
-			
-			List<StudentFeesReport> studentFeesReportList = new ArrayList<StudentFeesReport>();
-			
-			for (Parents parents : searchStudentList) {
-				
-				StudentFeesReport studentFeesReport = new StudentFeesReport();
-				
-				Integer id = parents.getStudent().getSid();
-				
-				List<Integer> feesCatList = new ArrayList<>(); 
-				for (String feescat : feesCat) {
-					feesCatList.add(Integer.parseInt(feescat));
-				}
-				List<Studentfeesstructure> feesstructureMain = studentDetailsDao.getStudentFeesStructurebyFeesCategory(id,feesCatList);
-				List<Studentfeesstructure> feesStructure = new ArrayList<Studentfeesstructure>();
-				
-				for (Studentfeesstructure studentFeesStructure : feesstructureMain) {
-					Long dueAmount =0l;
-					dueAmount = dueAmount+(studentFeesStructure.getFeesamount()-studentFeesStructure.getFeespaid()-studentFeesStructure.getConcession()-studentFeesStructure.getWaiveoff());
-					if(dueAmount>0) {
-						feesStructure.add(studentFeesStructure);
-					}
-				}
-				
-				if (feesStructure.size() > 0) {
-					
-					studentFeesReport.setParents(parents);
-					studentFeesReport.setStudentFeesStructure(feesStructure);
-					
-					studentFeesReportList.add(studentFeesReport);
-					
-				}
-			}
+		return searchStudentList;
+	}
 
-			result.setResultList(studentFeesReportList);
-			result.setSuccess(true);
-		}
-		return result;
-	  }
-	
-	public ResultResponse readFileForFees(MultipartFile uploadedFiles,String currentAcademicYear, String branchId, String userId,String userName) throws FileNotFoundException, IOException{
+
+	public ResultResponse readFileForFees(MultipartFile uploadedFiles, String acadmicYear, String branchId, String userId, String userName) throws FileNotFoundException, IOException{
 		// Student student = new Student();
 		ResultResponse result = ResultResponse.builder().success(false).build();
 		DateFormat format = new SimpleDateFormat("MMMM d, yyyy");
@@ -2617,7 +2756,7 @@ public class FeesCollectionService {
 						        //dto.setChequeBankName(request.getParameter("chequebankname"));
 						        dto.setAcademicYear(group.get(0).getCell(10).getStringCellValue());         
 					            
-						        Receiptinfo receiptinfo = addImport(dto,currentAcademicYear,branchId,userId,userName);
+						        Receiptinfo receiptinfo = addImport(dto,Constants.CURRENTACADEMICYEAR,Constants.BRANCHID,Constants.USERID,Constants.USERNAME);
 					            i++;
 					        }
 
@@ -3141,6 +3280,191 @@ public class FeesCollectionService {
 			result.setResultList(studentFeesReportList);
 			result.setSuccess(true);
 		
+		return result;
+	  }
+	
+	/**
+	 * Returns the classes the fees report should cover.
+	 * Scope "ALL" means every class in {@code allClasses}; any other scope means only the classes the user ticked.
+	 */
+	public String[] resolveClassSelection(String[] selectedClasses, String classScope, List<Classsec> allClasses) {
+		boolean useAllClasses = SCOPE_ALL.equalsIgnoreCase(classScope) && allClasses != null && !allClasses.isEmpty();
+		if (!useAllClasses) {
+			return nullToEmpty(selectedClasses);
+		}
+
+		// LinkedHashSet: the class list has one row per section, so the same class name can repeat
+		Set<String> classNames = new LinkedHashSet<>();
+		for (Classsec classsec : allClasses) {
+			String className = classsec == null ? null : classsec.getClassdetails();
+			if (className != null && !className.trim().isEmpty()) {
+				classNames.add(className);
+			}
+		}
+		return classNames.toArray(new String[0]);
+	}
+
+	/**
+	 * Returns the fee category ids the fees report should cover.
+	 * Scope "ALL" means every category in {@code allFeeCategories}; any other scope means only the ticked ids.
+	 */
+	public String[] resolveFeesCategorySelection(String[] selectedFeeIds, String feeScope, List<Feescategory> allFeeCategories) {
+		boolean useAllCategories = SCOPE_ALL.equalsIgnoreCase(feeScope) && allFeeCategories != null && !allFeeCategories.isEmpty();
+		if (!useAllCategories) {
+			return nullToEmpty(selectedFeeIds);
+		}
+
+		Set<String> feeIds = new LinkedHashSet<>();
+		for (Feescategory feeCategory : allFeeCategories) {
+			if (feeCategory != null && feeCategory.getIdfeescategory() != null) {
+				feeIds.add(String.valueOf(feeCategory.getIdfeescategory()));
+			}
+		}
+		return feeIds.toArray(new String[0]);
+	}
+
+	private static String[] nullToEmpty(String[] values) {
+		return values != null ? values : new String[0];
+	}
+	
+	/**
+	 * Fees due report covering both regular fee categories ({@code dto.getFeesCat()})
+	 * and other fee categories ({@code otherFeesCat}) for the same set of students.
+	 */
+	public ResultResponse getConsolidatedFeesReportDue(FeesReportDto dto, String[] otherFeesCat, String branchId, String currentAcademicYear) {
+		ResultResponse result = ResultResponse.builder().build();
+
+		List<Parents> searchStudentList = branchId != null ? searchFeesReportDueStudents(dto, branchId) : new ArrayList<Parents>();
+
+		if (currentAcademicYear != null) {
+
+			List<Integer> feesCatList = toFeesCategoryIdList(dto.getFeesCat());
+			List<Integer> otherFeesCatList = toFeesCategoryIdList(otherFeesCat);
+			List<StudentFeesReport> studentFeesReportList = new ArrayList<StudentFeesReport>();
+
+			for (Parents parents : searchStudentList) {
+
+				long id = parents.getStudent().getSid();
+
+				List<Studentfeesstructure> feesStructure = new ArrayList<Studentfeesstructure>();
+				if (!feesCatList.isEmpty()) {
+					for (Studentfeesstructure studentFeesStructure : studentDetailsDao.getStudentFeesStructurebyFeesCategory((int)id, feesCatList)) {
+						if (getDueAmount(studentFeesStructure.getFeesamount(), studentFeesStructure.getFeespaid(), studentFeesStructure.getConcession(), studentFeesStructure.getWaiveoff()) > 0) {
+							feesStructure.add(studentFeesStructure);
+						}
+					}
+				}
+
+				List<Studentotherfeesstructure> otherFeesStructure = new ArrayList<Studentotherfeesstructure>();
+				if (!otherFeesCatList.isEmpty()) {
+					for (Studentotherfeesstructure studentOtherFeesStructure : studentDetailsDao.getStudentotherFeesStructurebyFeesCategory(id, otherFeesCatList)) {
+						if (getDueAmount(studentOtherFeesStructure.getFeesamount(), studentOtherFeesStructure.getFeespaid(), studentOtherFeesStructure.getConcession(), studentOtherFeesStructure.getWaiveoff()) > 0) {
+							otherFeesStructure.add(studentOtherFeesStructure);
+						}
+					}
+				}
+
+				if (!feesStructure.isEmpty() || !otherFeesStructure.isEmpty()) {
+					StudentFeesReport studentFeesReport = new StudentFeesReport();
+					studentFeesReport.setParents(parents);
+					studentFeesReport.setStudentFeesStructure(feesStructure);
+					studentFeesReport.setStudentOtherFeesStructure(otherFeesStructure);
+					studentFeesReportList.add(studentFeesReport);
+				}
+			}
+
+			result.setResultList(studentFeesReportList);
+			result.setSuccess(true);
+		}
+		return result;
+	}
+
+	private static List<Integer> toFeesCategoryIdList(String[] feesCat) {
+		// Set removes repeated ids so a fee row is never fetched (and counted) twice
+		Set<Integer> feesCatIds = new LinkedHashSet<>();
+		if (feesCat != null) {
+			for (String feescat : feesCat) {
+				feesCatIds.add(Integer.parseInt(feescat));
+			}
+		}
+		return new ArrayList<>(feesCatIds);
+	}
+
+	private static long getDueAmount(Number feesAmount, Number feesPaid, Number concession, Number waiveOff) {
+		return toLong(feesAmount) - toLong(feesPaid) - toLong(concession) - toLong(waiveOff);
+	}
+
+	private static long toLong(Number value) {
+		return value != null ? value.longValue() : 0L;
+	}
+	
+	public ResultResponse getFeesReportDueByStudents(FeesReportDto dto, String[] studentIds, String branchId, String currentAcademicYear) {
+		ResultResponse result = ResultResponse.builder().build();
+		
+		String academicYear = dto.getAcademicYear();
+		String[] feesCat = dto.getFeesCat();
+		
+		//Get Students
+		List<Integer> parsedIds = new ArrayList<>();
+
+		for (String studentId : studentIds) {
+		    if (studentId == null || studentId.trim().isEmpty()) {
+		        result.setSuccess(false);
+		        result.setMessage("Student ID cannot be null or empty.");
+		        return result;
+		    }
+
+		    try {
+		        parsedIds.add(Integer.parseInt(studentId.trim()));
+		    } catch (NumberFormatException e) {
+		        result.setSuccess(false);
+		        result.setMessage("Invalid student ID format: " + studentId);
+		        return result;
+		    }
+		}
+		
+		List<Parents> searchStudentList = studentDetailsDao.getReferredList(parsedIds);
+		//End Students
+		
+		
+		if(currentAcademicYear!=null){
+			
+			List<StudentFeesReport> studentFeesReportList = new ArrayList<StudentFeesReport>();
+			
+			for (Parents parents : searchStudentList) {
+				
+				StudentFeesReport studentFeesReport = new StudentFeesReport();
+				
+				long id = parents.getStudent().getSid();
+				
+				List<Integer> feesCatList = new ArrayList<>(); 
+				for (String feescat : feesCat) {
+					feesCatList.add(Integer.parseInt(feescat));
+				}
+				List<Studentfeesstructure> feesstructureMain = studentDetailsDao.getStudentFeesStructurebyFeesCategory((int)id,feesCatList);
+				List<Studentfeesstructure> feesStructure = new ArrayList<Studentfeesstructure>();
+				
+				for (Studentfeesstructure studentFeesStructure : feesstructureMain) {
+					Long dueAmount =0l;
+					dueAmount = dueAmount+(studentFeesStructure.getFeesamount()-studentFeesStructure.getFeespaid()-studentFeesStructure.getConcession()-studentFeesStructure.getWaiveoff());
+					if(dueAmount>0) {
+						feesStructure.add(studentFeesStructure);
+					}
+				}
+				
+				if (feesStructure.size() > 0) {
+					
+					studentFeesReport.setParents(parents);
+					studentFeesReport.setStudentFeesStructure(feesStructure);
+					
+					studentFeesReportList.add(studentFeesReport);
+					
+				}
+			}
+
+			result.setResultList(studentFeesReportList);
+			result.setSuccess(true);
+		}
 		return result;
 	  }
 }
