@@ -285,9 +285,9 @@ public class AttendanceApiActionImpl implements AttendanceApiAction {
         return "attendancesummaryreport";
     }
 
-    public ResponseEntity<StudentAttendanceMonthlyResponseDto> showReports(StudentAttendanceDetailsDto dto, String branchId) {
+    public ResponseEntity showReports(StudentAttendanceDetailsDto dto, String branchId) {
 
-        StudentAttendanceMonthlyResponseDto result = attendanceService.attendanceSummaryReport(dto, branchId);
+    	ResultResponse result = attendanceService.attendanceSummaryReport(branchId, dto.getDateOfAttendance());
         return ResponseEntity.ok(result);
     }
 
