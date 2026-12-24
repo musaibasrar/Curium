@@ -228,7 +228,9 @@ public class SuperDashboardDao {
                         "sum(coalesce(f.feespaid,0)) as paidfees " +
                         "from fee_studentfeesstructure f left join fee_feescategory fc on fc.idfeescategory = f.idfeescategory " +
                         "where f.branchid in (:branchIds) and f.academicyear = :academicYear " +
-                        "group by fc.feescategoryname",
+                        "group by fc.feescategoryname " +
+                        // Preserve database-defined order (auto-increment PK); unmatched categories ('Others') last
+                        "order by min(fc.idfeescategory) is null, min(fc.idfeescategory)",
                 params,
                 listParams
         );
