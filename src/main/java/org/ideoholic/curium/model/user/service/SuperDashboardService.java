@@ -23,6 +23,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -30,6 +32,23 @@ import java.util.stream.Collectors;
 public class SuperDashboardService {
 
     private static final DateTimeFormatter MONTH_LABEL = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
+
+    // Fee category ordering: month names (full/abbreviated) and term markers detected within category names
+    private static final List<String> MONTH_PREFIXES = Arrays.asList(
+            "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec");
+    private static final List<String> TERM_WORDS = Arrays.asList(
+            "one", "two", "three", "four", "five", "six");
+    private static final List<String> TERM_ORDINALS = Arrays.asList(
+            "first", "second", "third", "fourth", "fifth", "sixth");
+    private static final Pattern MONTH_PATTERN = Pattern.compile(
+            "(?<![a-z])(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?"
+                    + "|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?![a-z])");
+    private static final String TERM_TOKEN =
+            "([ivx]+|\\d{1,2}(?:st|nd|rd|th)?|one|two|three|four|five|six|first|second|third|fourth|fifth|sixth)";
+    private static final Pattern TERM_AFTER_PATTERN = Pattern.compile(
+            "(?<![a-z])term\\s*[-:._]?\\s*" + TERM_TOKEN + "(?![a-z0-9])");
+    private static final Pattern TERM_BEFORE_PATTERN = Pattern.compile(
+            "(?<![a-z0-9])" + TERM_TOKEN + "\\s*[-_]?\\s*term(?![a-z])");
 
     public SuperDashboardResponseDto buildDashboardData(SuperDashboardFilterRequestDto filter, String sessionAcademicYear) {
         SuperDashboardResponseDto result = SuperDashboardResponseDto.builder().build();
@@ -355,6 +374,7 @@ public class SuperDashboardService {
                 item.put("paid", toLong(row[2]));
                 feeStructureSeries.add(item);
             }
+            sortFeeStructureSeries(feeStructureSeries);
 
             List<Map<String, Object>> examPerformanceSeries = new ArrayList<Map<String, Object>>();
             for (Object[] row : examPerformanceRows) {
@@ -713,6 +733,81 @@ public class SuperDashboardService {
             comparator = (a, b) -> Long.compare(toLong(b.get("feesCollected")), toLong(a.get("feesCollected")));
         }
         Collections.sort(branchCards, comparator);
+    }
+
+    /**
+     * Orders fee categories by month (Jan..Dec) first, then by term (1, 2, 3...).
+     * Month/term categories are kept together as one block, placed where the first of them
+     * appears in database order; all other categories keep their original database order.
+     * The sort is stable, so categories with the same month/term keep database order.
+     */
+    private void sortFeeStructureSeries(List<Map<String, Object>> series) {
+        int firstSlot = -1;
+        List<Map<String, Object>> ordered = new ArrayList<Map<String, Object>>();
+        List<Map<String, Object>> others = new ArrayList<Map<String, Object>>();
+        for (Map<String, Object> item : series) {
+            if (feeCategoryOrderKey(item) > 0) {
+                if (firstSlot < 0) {
+                    firstSlot = others.size();
+                }
+                ordered.add(item);
+            } else {
+                others.add(item);
+            }
+        }
+        if (firstSlot < 0) {
+            return;
+        }
+        Collections.sort(ordered, Comparator.comparingInt(this::feeCategoryOrderKey));
+        others.addAll(firstSlot, ordered);
+        series.clear();
+        series.addAll(others);
+    }
+
+    /** Returns 1-12 for month categories, 100 + term number for term categories, 0 otherwise. */
+    private int feeCategoryOrderKey(Map<String, Object> item) {
+        String name = toText(item.get("category"), "").toLowerCase(Locale.ENGLISH);
+
+        Matcher month = MONTH_PATTERN.matcher(name);
+        if (month.find()) {
+            return MONTH_PREFIXES.indexOf(month.group(1).substring(0, 3)) + 1;
+        }
+
+        Matcher term = TERM_AFTER_PATTERN.matcher(name);
+        if (!term.find()) {
+            term = TERM_BEFORE_PATTERN.matcher(name);
+            if (!term.find()) {
+                return 0;
+            }
+        }
+        int termNumber = termNumber(term.group(1));
+        return termNumber > 0 ? 100 + termNumber : 0;
+    }
+
+    /** Converts term tokens (1, 1st, I, IV, one, first...) to their numeric value. */
+    private int termNumber(String token) {
+        if (TERM_WORDS.contains(token)) {
+            return TERM_WORDS.indexOf(token) + 1;
+        }
+        if (TERM_ORDINALS.contains(token)) {
+            return TERM_ORDINALS.indexOf(token) + 1;
+        }
+        if (Character.isDigit(token.charAt(0))) {
+            return Integer.parseInt(token.replaceAll("\\D", ""));
+        }
+        int total = 0;
+        int previous = 0;
+        for (int i = token.length() - 1; i >= 0; i--) {
+            char c = token.charAt(i);
+            int value = c == 'i' ? 1 : (c == 'v' ? 5 : 10);
+            if (value < previous) {
+                total -= value;
+            } else {
+                total += value;
+                previous = value;
+            }
+        }
+        return total;
     }
 }
 
