@@ -994,11 +994,12 @@ if (session.getAttribute("userAuth") == null) {
         };
 
         if (categoryCount > rowsVisible) {
+            // Fee structure data is reversed (first category at top), so start the window at the top
             patch.dataZoom = [{
                 type: "inside",
                 yAxisIndex: 0,
-                startValue: 0,
-                endValue: rowsVisible - 1,
+                startValue: categoryCount - rowsVisible,
+                endValue: categoryCount - 1,
                 zoomLock: true,
                 moveOnMouseWheel: true
             }, {
@@ -1006,8 +1007,8 @@ if (session.getAttribute("userAuth") == null) {
                 yAxisIndex: 0,
                 right: 12,
                 width: 14,
-                startValue: 0,
-                endValue: rowsVisible - 1,
+                startValue: categoryCount - rowsVisible,
+                endValue: categoryCount - 1,
                 zoomLock: true,
                 brushSelect: false,
                 borderColor: "rgba(15,23,42,0.10)",
@@ -1572,10 +1573,9 @@ if (session.getAttribute("userAuth") == null) {
         chartInstance("chartCategory").setOption(buildPieOption(charts.categoryDistribution || [], "Category Distribution"), true);
 
         // Fee Structure Analysis Chart
-        var structure = (charts.feeStructureAnalysis || []).slice();
-        structure.sort(function(a, b) {
-            return toNumber(b.total) - toNumber(a.total);
-        });
+        // Server already orders categories (month -> term -> database order).
+        // Horizontal category axis draws the first item at the bottom, so reverse to show the first category at the top.
+        var structure = (charts.feeStructureAnalysis || []).slice().reverse();
 
         var structureCategories = $.map(structure, function(x) { return x.category; });
         var structureVisibleCount = 12;
@@ -1644,8 +1644,8 @@ if (session.getAttribute("userAuth") == null) {
             structureOption.dataZoom = [{
                 type: "inside",
                 yAxisIndex: 0,
-                startValue: 0,
-                endValue: structureVisibleCount - 1,
+                startValue: structure.length - structureVisibleCount,
+                endValue: structure.length - 1,
                 zoomLock: true,
                 moveOnMouseWheel: true
             }, {
@@ -1653,8 +1653,8 @@ if (session.getAttribute("userAuth") == null) {
                 yAxisIndex: 0,
                 right: 12,
                 width: 14,
-                startValue: 0,
-                endValue: structureVisibleCount - 1,
+                startValue: structure.length - structureVisibleCount,
+                endValue: structure.length - 1,
                 zoomLock: true,
                 brushSelect: false,
                 borderColor: "rgba(15,23,42,0.10)",
