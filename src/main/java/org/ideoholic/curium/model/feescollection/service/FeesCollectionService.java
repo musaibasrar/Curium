@@ -607,14 +607,21 @@ public class FeesCollectionService {
 
 	public DetailsResponseDto previewDetails(String strReceiptNumber, String duplicate, String currentAcademicYear) {
 		DetailsResponseDto result = DetailsResponseDto.builder().build();
+		
+		if(currentAcademicYear!=null){
+            Receiptinfo rinfo = feesCollectionDAO.getReceiptInfoDetails(Integer.parseInt(strReceiptNumber));
+			List<Feescollection> feesCollectionList = new ArrayList<Feescollection>(rinfo.getFeesCollectionRecords());
+			Map<String,Long> feeCatMap = new LinkedHashMap<String, Long>();
 
-		if (currentAcademicYear != null) {
-			Receiptinfo rinfo = feesCollectionDAO.getReceiptInfoDetails(Integer.parseInt(strReceiptNumber));
-			Set<Feescollection> setFeesCollection = rinfo.getFeesCollectionRecords();
-			Map<String, Long> feeCatMap = new HashMap<String, Long>();
+			// print the fee categories in the same order as the fees collect page (see getStampFees)
+			List<Integer> sfsIdsInOrder = new ArrayList<Integer>();
+			for (Studentfeesstructure singleFeesStructure : studentDetailsDao.getStudentFeesStructure(rinfo.getStudent().getSid(), rinfo.getAcademicyear())) {
+				sfsIdsInOrder.add(singleFeesStructure.getSfsid());
+			}
+			feesCollectionList.sort(Comparator.comparingInt(feesCollection -> sfsIdsInOrder.indexOf(feesCollection.getSfsid())));
 
-			for (Feescollection feescollectionSingle : setFeesCollection) {
-				List<Studentfeesstructure> studentfeesstructure = studentDetailsDao.getStudentFeesStructureDetails(feescollectionSingle.fetchSfsid());
+			for (Feescollection feescollectionSingle : feesCollectionList) {
+				List<Studentfeesstructure> studentfeesstructure = studentDetailsDao.getStudentFeesStructureDetails(feescollectionSingle.getSfsid());
 				feeCatMap.put(studentfeesstructure.get(0).getFeescategory().getFeescategoryname(), feescollectionSingle.getAmountpaid());
 			}
 			Date receiptDate = rinfo.getDate();
