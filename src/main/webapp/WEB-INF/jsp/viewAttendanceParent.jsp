@@ -15,10 +15,10 @@
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Attendance</title>
-<link rel="stylesheet" href="/vision/css/bootstrap3.min.css">
-<script src="/vision/js/jquery.min.js"></script>
-<script src="/vision/js/bootstrap.min.js"></script>
-<script src="/vision/js/popper.min.js"></script>
+<link rel="stylesheet" href="/nationaleducationsociety/css/bootstrap3.min.css">
+<script src="/nationaleducationsociety/js/jquery.min.js"></script>
+<script src="/nationaleducationsociety/js/bootstrap.min.js"></script>
+<script src="/nationaleducationsociety/js/popper.min.js"></script>
 <style>
   body {
     font-family: 'Roboto', sans-serif;
@@ -156,7 +156,7 @@
 //allow access only if session exists
 String user = null;
 if(session.getAttribute("userAuth") == null){
-	response.sendRedirect("/vision/UserProcess/sessionTimeOut");
+	response.sendRedirect("/nationaleducationsociety/UserProcess/sessionTimeOut");
 }else user = (String) session.getAttribute("userAuth");
 String userName = null;
 String sessionID = null;
@@ -205,7 +205,7 @@ for(Cookie cookie : cookies){
 	</c:if>
 </c:forEach>
 
-<form id="form1" method="post" action="/vision/AttendanceProcess/searchSingleStudentAttendanceDetailsMonthly" onsubmit="return prepareSearch();">
+<form id="form1" method="post" action="/nationaleducationsociety/AttendanceProcess/searchSingleStudentAttendanceDetailsMonthly" onsubmit="return prepareSearch();">
 <div class="container">
 	<div class="company__info">
 		<h2>Attendance</h2>

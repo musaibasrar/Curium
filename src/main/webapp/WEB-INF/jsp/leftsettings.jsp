@@ -563,9 +563,9 @@ for(Cookie cookie : cookies){
             
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-upload"></i>Import</a></h5>
             <div>
-                  <a class="menu-link" target="mainFrame" href="/vision/importfile">Import Files</a>
-                  <a class="menu-link" target="mainFrame" href="/vision/importfilefees">Import Fees Files</a>
-                  <a class="menu-link" target="mainFrame" href="/vision/FeesProcess/bulkConcessionImport">Bulk Concession Import</a>
+                  <a class="menu-link" target="mainFrame" href="/nationaleducationsociety/importfile">Import Files</a>
+                  <a class="menu-link" target="mainFrame" href="/nationaleducationsociety/importfilefees">Import Fees Files</a>
+                  <a class="menu-link" target="mainFrame" href="/nationaleducationsociety/FeesProcess/bulkConcessionImport">Bulk Concession Import</a>
             </div>
             
               <!--  <h5 class="sideaccordian"><a href="#"><i class="fa fa-plus-square"></i>Extras</a></h5>
