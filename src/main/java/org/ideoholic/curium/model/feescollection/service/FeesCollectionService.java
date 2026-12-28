@@ -553,10 +553,17 @@ public class FeesCollectionService {
 		
 		if(currentAcademicYear!=null){
             Receiptinfo rinfo = new feesCollectionDAO().getReceiptInfoDetails(Integer.parseInt(strReceiptNumber));
-			Set<Feescollection> setFeesCollection = rinfo.getFeesCollectionRecords();
-			Map<String,Long> feeCatMap = new HashMap<String, Long>();
+			List<Feescollection> feesCollectionList = new ArrayList<Feescollection>(rinfo.getFeesCollectionRecords());
+			Map<String,Long> feeCatMap = new LinkedHashMap<String, Long>();
 
-			for (Feescollection feescollectionSingle : setFeesCollection) {
+			// print the fee categories in the same order as the fees collect page (see getStampFees)
+			List<Integer> sfsIdsInOrder = new ArrayList<Integer>();
+			for (Studentfeesstructure singleFeesStructure : new studentDetailsDAO().getStudentFeesStructure(rinfo.getSid(), rinfo.getAcademicyear())) {
+				sfsIdsInOrder.add(singleFeesStructure.getSfsid());
+			}
+			feesCollectionList.sort(Comparator.comparingInt(feesCollection -> sfsIdsInOrder.indexOf(feesCollection.getSfsid())));
+
+			for (Feescollection feescollectionSingle : feesCollectionList) {
 				List<Studentfeesstructure> studentfeesstructure = new studentDetailsDAO().getStudentFeesStructureDetails(feescollectionSingle.getSfsid());
 				feeCatMap.put(studentfeesstructure.get(0).getFeescategory().getFeescategoryname(), feescollectionSingle.getAmountpaid());
 			}
