@@ -1,5 +1,6 @@
 package org.ideoholic.curium.model.feescategory.service;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -9,13 +10,29 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.DataValidation;
+import org.apache.poi.ss.usermodel.DataValidationConstraint;
+import org.apache.poi.ss.usermodel.DataValidationHelper;
+import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.util.CellRangeAddressList;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.ideoholic.curium.dto.ResultResponse;
 import org.ideoholic.curium.model.account.dao.AccountDAO;
 import org.ideoholic.curium.model.account.dto.VoucherEntrytransactions;
@@ -24,6 +41,8 @@ import org.ideoholic.curium.model.documents.dto.SearchStudentResponseDto;
 import org.ideoholic.curium.model.feescategory.dao.FeesCategoryDAO;
 import org.ideoholic.curium.model.feescategory.dto.Concession;
 import org.ideoholic.curium.model.feescategory.dto.ConcessionDto;
+import org.ideoholic.curium.model.feescategory.dto.ConcessionImportResponseDto;
+import org.ideoholic.curium.model.feescategory.dto.ConcessionImportRowDto;
 import org.ideoholic.curium.model.feescategory.dto.FeesCategoryDto;
 import org.ideoholic.curium.model.feescategory.dto.Feescategory;
 import org.ideoholic.curium.model.feescategory.dto.FeescategoryResponseDto;
@@ -50,6 +69,7 @@ import org.ideoholic.curium.util.PropertiesUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.HtmlUtils;
 
 import lombok.RequiredArgsConstructor;
@@ -59,6 +79,8 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @RequiredArgsConstructor
 public class FeesService {
+
+			private static final Logger logger = LogManager.getLogger(FeesService.class);
         
             private final HttpServletResponse response;
 			
@@ -1623,6 +1645,527 @@ response.getWriter().println(buffer.toString());
 			return ResultResponse.builder().success(cloned > 0)
 					.message("Cloned: " + cloned + ", Skipped (already exists): " + skipped + ", Invalid: " + invalid)
 					.build();
+		}
+
+		// ------------------------------------------------------------------
+		// Bulk concession import (Excel)
+		// ------------------------------------------------------------------
+
+		private static final String[] CONCESSION_IMPORT_HEADERS = { "SID", "Student Name", "Fee Category",
+				"Fee Particular", "Concession Type", "Concession Value", "Remarks" };
+		private static final String CONCESSION_TYPE_FIXED = "Fixed Amount";
+		private static final String CONCESSION_TYPE_PERCENTAGE = "Percentage";
+		private static final int CONCESSION_NOTES_MAX_LENGTH = 200;
+		/** Number of rows in the template prepared with dropdowns and the student name lookup. */
+		private static final int CONCESSION_TEMPLATE_ROWS = 1000;
+
+		/**
+		 * Reads the uploaded Excel row by row and applies each valid concession through the
+		 * existing {@link #applyConcession(ConcessionDto, String, String, String)} logic.
+		 * Every row is applied in its own transaction, so one bad row never affects the others.
+		 */
+		public ConcessionImportResponseDto importConcessionFromExcel(MultipartFile uploadedFile, String academicYear,
+				String branchId, String userId) {
+
+			ConcessionImportResponseDto result = new ConcessionImportResponseDto();
+			result.setAcademicYear(academicYear);
+
+			if (uploadedFile == null || uploadedFile.isEmpty()) {
+				result.setMessage("Please select an Excel file to import");
+				return result;
+			}
+			if (DataUtil.emptyString(academicYear).isEmpty() || branchId == null) {
+				result.setMessage("Academic year and branch are required");
+				return result;
+			}
+
+			// Fee categories of the branch for the selected year: idfeescategory -> Feescategory
+			Map<Integer, Feescategory> feesCategoryMap = new HashMap<Integer, Feescategory>();
+			for (Feescategory feescategory : feesCategoryDao.readListOfObjects(Integer.parseInt(branchId), academicYear)) {
+				feesCategoryMap.put(feescategory.getIdfeescategory(), feescategory);
+			}
+
+			Map<Integer, Student> studentCache = new HashMap<Integer, Student>();
+			Map<Integer, List<Studentfeesstructure>> feesStructureCache = new HashMap<Integer, List<Studentfeesstructure>>();
+			Set<Integer> processedSfsIds = new HashSet<Integer>();
+
+			DataFormatter formatter = new DataFormatter();
+			try (XSSFWorkbook workbook = new XSSFWorkbook(uploadedFile.getInputStream())) {
+				XSSFSheet sheet = workbook.getSheetAt(0);
+
+				// Older templates have the admission number in the first column, which must not be read as SID
+				Row headerRow = sheet.getRow(0);
+				String firstHeader = headerRow == null ? "" : formatter.formatCellValue(headerRow.getCell(0)).trim();
+				if (!CONCESSION_IMPORT_HEADERS[0].equalsIgnoreCase(firstHeader)) {
+					result.setMessage("The first column must be " + CONCESSION_IMPORT_HEADERS[0]
+							+ ". Please download the latest template");
+					return result;
+				}
+
+				// first row is the header
+				int pendingEmptyRows = 0; // unused rows at the end of the template are not counted
+				for (int rowIndex = 1; rowIndex <= sheet.getLastRowNum(); rowIndex++) {
+					Row row = sheet.getRow(rowIndex);
+					String[] values = new String[CONCESSION_IMPORT_HEADERS.length];
+					boolean emptyRow = true;
+					for (int col = 0; col < values.length; col++) {
+						Cell cell = row == null ? null : row.getCell(col);
+						values[col] = readCell(cell, formatter);
+						if (!values[col].isEmpty()) {
+							emptyRow = false;
+						}
+					}
+					if (emptyRow) {
+						pendingEmptyRows++;
+						continue;
+					}
+					result.setEmptyRowCount(result.getEmptyRowCount() + pendingEmptyRows);
+					pendingEmptyRows = 0;
+
+					ConcessionImportRowDto rowDto = new ConcessionImportRowDto();
+					rowDto.setRowNumber(rowIndex + 1); // Excel row number as seen by the user
+					rowDto.setSid(values[0]);
+					rowDto.setStudentName(values[1]);
+					rowDto.setFeeCategory(values[2]);
+					rowDto.setFeeParticular(values[3]);
+					rowDto.setConcessionType(values[4]);
+					rowDto.setConcessionValue(values[5]);
+					rowDto.setRemarks(values[6]);
+
+					try {
+						processConcessionRow(rowDto, academicYear, branchId, userId, feesCategoryMap, studentCache,
+								feesStructureCache, processedSfsIds);
+					} catch (Exception e) {
+						logger.error("Bulk concession import failed for row " + rowDto.getRowNumber(), e);
+						markRow(rowDto, ConcessionImportRowDto.STATUS_FAILED,
+								"Unexpected error while applying concession: " + e.getMessage());
+					}
+					result.getRows().add(rowDto);
+				}
+			} catch (Exception e) {
+				logger.error("Unable to read bulk concession import file", e);
+				result.setMessage("Unable to read the Excel file. Please use the downloaded template (.xlsx)");
+				return result;
+			}
+
+			for (ConcessionImportRowDto rowDto : result.getRows()) {
+				if (ConcessionImportRowDto.STATUS_SUCCESS.equals(rowDto.getStatus())) {
+					result.setSuccessCount(result.getSuccessCount() + 1);
+				} else if (ConcessionImportRowDto.STATUS_DUPLICATE.equals(rowDto.getStatus())) {
+					result.setDuplicateCount(result.getDuplicateCount() + 1);
+				} else if (ConcessionImportRowDto.STATUS_VALIDATION_ERROR.equals(rowDto.getStatus())) {
+					result.setValidationErrorCount(result.getValidationErrorCount() + 1);
+				}
+			}
+			result.setTotalRecords(result.getRows().size());
+			result.setFailedCount(result.getTotalRecords() - result.getSuccessCount());
+			result.setSuccess(result.getTotalRecords() > 0);
+			result.setMessage(result.getTotalRecords() == 0 ? "No concession records found in the Excel file"
+					: "Import completed");
+			logger.info("Bulk concession import: branch " + branchId + ", year " + academicYear + ", total "
+					+ result.getTotalRecords() + ", success " + result.getSuccessCount() + ", failed " + result.getFailedCount());
+			return result;
+		}
+
+		private void processConcessionRow(ConcessionImportRowDto rowDto, String academicYear, String branchId,
+				String userId, Map<Integer, Feescategory> feesCategoryMap, Map<Integer, Student> studentCache,
+				Map<Integer, List<Studentfeesstructure>> feesStructureCache, Set<Integer> processedSfsIds) {
+
+			// 1. Mandatory fields
+			List<String> missing = new ArrayList<String>();
+			if (rowDto.getSid().isEmpty()) missing.add("SID");
+			if (rowDto.getFeeCategory().isEmpty()) missing.add("Fee Category");
+			if (rowDto.getConcessionType().isEmpty()) missing.add("Concession Type");
+			if (rowDto.getConcessionValue().isEmpty()) missing.add("Concession Value");
+			if (!missing.isEmpty()) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Mandatory field(s) missing: " + String.join(", ", missing));
+				return;
+			}
+
+			// 2. Concession type and value
+			String concessionType = resolveConcessionType(rowDto.getConcessionType());
+			if (concessionType == null) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR,
+						"Invalid concession type '" + rowDto.getConcessionType() + "'. Use " + CONCESSION_TYPE_FIXED + " or " + CONCESSION_TYPE_PERCENTAGE);
+				return;
+			}
+			BigDecimal concessionValue;
+			try {
+				concessionValue = new BigDecimal(rowDto.getConcessionValue().replace(",", "").replace("%", "").trim());
+			} catch (NumberFormatException e) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Concession value must be numeric");
+				return;
+			}
+			if (concessionValue.compareTo(BigDecimal.ZERO) <= 0) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Concession value must be greater than zero");
+				return;
+			}
+			if (CONCESSION_TYPE_PERCENTAGE.equals(concessionType) && concessionValue.compareTo(new BigDecimal(100)) > 0) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Percentage concession cannot exceed 100%");
+				return;
+			}
+			if (CONCESSION_TYPE_FIXED.equals(concessionType) && concessionValue.stripTrailingZeros().scale() > 0) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Fixed concession amount must be a whole number");
+				return;
+			}
+
+			// 3. Student: must exist and belong to the selected branch
+			Integer sid;
+			try {
+				sid = Integer.valueOf(rowDto.getSid());
+			} catch (NumberFormatException e) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "SID must be a valid number");
+				return;
+			}
+			Student student = studentCache.get(sid);
+			if (student == null) {
+				student = studentDetailsDao.readUniqueObject(sid);
+				studentCache.put(sid, student);
+			}
+			if (student == null || student.getSid() == null) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "SID does not exist");
+				return;
+			}
+			if (!String.valueOf(student.getBranchid()).equals(branchId)
+					|| (student.getArchive() != null && student.getArchive() != 0)) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Student does not belong to the selected branch (or is archived)");
+				return;
+			}
+			if (!rowDto.getStudentName().isEmpty()
+					&& !normalise(rowDto.getStudentName()).equalsIgnoreCase(normalise(student.getName()))) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR,
+						"Student name does not match. Name on record: " + student.getName());
+				return;
+			}
+
+			// 4. Student must have fees stamped for the selected academic year
+			List<Studentfeesstructure> feesStructures = feesStructureCache.get(student.getSid());
+			if (feesStructures == null) {
+				feesStructures = studentDetailsDao.getStudentFeesStructure(student.getSid(), academicYear);
+				feesStructureCache.put(student.getSid(), feesStructures);
+			}
+			if (feesStructures == null || feesStructures.isEmpty()) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "No fees found for the student in academic year " + academicYear);
+				return;
+			}
+
+			// 5. Fee category / particular must exist and be applicable to the student
+			boolean categoryExists = false;
+			boolean particularExists = rowDto.getFeeParticular().isEmpty();
+			for (Feescategory feescategory : feesCategoryMap.values()) {
+				if (normalise(feescategory.getFeescategoryname()).equalsIgnoreCase(normalise(rowDto.getFeeCategory()))) {
+					categoryExists = true;
+					if (!particularExists && particularMatches(feescategory.getParticularname(), rowDto.getFeeParticular())) {
+						particularExists = true;
+					}
+				}
+			}
+			if (!categoryExists) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Fee category does not exist for academic year " + academicYear);
+				return;
+			}
+			if (!particularExists) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Fee particular does not belong to the fee category");
+				return;
+			}
+
+			List<Studentfeesstructure> matched = new ArrayList<Studentfeesstructure>();
+			for (Studentfeesstructure sfs : feesStructures) {
+				// sfs.idfeescategory is not mapped in Studentfeesstructure.hbm.xml, so use the association
+				Feescategory feescategory = sfs.getFeescategory() == null ? null
+						: feesCategoryMap.get(sfs.getFeescategory().getIdfeescategory());
+				if (feescategory != null
+						&& normalise(feescategory.getFeescategoryname()).equalsIgnoreCase(normalise(rowDto.getFeeCategory()))
+						&& (rowDto.getFeeParticular().isEmpty() || particularMatches(feescategory.getParticularname(), rowDto.getFeeParticular()))) {
+					matched.add(sfs);
+				}
+			}
+			if (matched.isEmpty()) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Fee category is not applicable to the student");
+				return;
+			}
+			if (matched.size() > 1) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR,
+						"Multiple fee records match this fee category. Please specify the Fee Particular");
+				return;
+			}
+			Studentfeesstructure sfs = matched.get(0);
+
+			// 6. Duplicate checks: same fee record twice in the file, or concession already applied
+			if (!processedSfsIds.add(sfs.getSfsid())) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_DUPLICATE, "Duplicate entry: concession for this fee is already present in an earlier row");
+				return;
+			}
+			long existingConcession = sfs.getConcession() == null ? 0 : sfs.getConcession();
+			if (existingConcession > 0) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_DUPLICATE, "Concession of Rs. " + existingConcession
+						+ " is already applied on this fee. Use the student fee page to modify it");
+				return;
+			}
+
+			// 7. Amount calculation (same rules as the student fee page) and outstanding check
+			long feesAmount = sfs.getFeesamount() == null ? 0 : sfs.getFeesamount();
+			long feesPaid = sfs.getFeespaid() == null ? 0 : sfs.getFeespaid();
+			long waiveOff = sfs.getWaiveoff() == null ? 0 : sfs.getWaiveoff();
+			long dueAmount = feesAmount - feesPaid - waiveOff - existingConcession;
+			if (dueAmount <= 0) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "No outstanding amount for this fee");
+				return;
+			}
+			long concessionAmount;
+			if (CONCESSION_TYPE_PERCENTAGE.equals(concessionType)) {
+				concessionAmount = concessionValue.compareTo(new BigDecimal(100)) == 0 ? dueAmount
+						: Math.round(feesAmount * concessionValue.doubleValue() / 100);
+				if (concessionAmount <= 0) {
+					markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Calculated concession amount is zero");
+					return;
+				}
+			} else {
+				concessionAmount = concessionValue.longValue();
+			}
+			if (concessionAmount > dueAmount) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_VALIDATION_ERROR, "Concession amount Rs. " + concessionAmount
+						+ " exceeds the outstanding fee amount Rs. " + dueAmount);
+				return;
+			}
+			rowDto.setConcessionAmount(String.valueOf(concessionAmount));
+
+			// 8. Apply using the existing concession logic (fee structure + accounts in one transaction)
+			String sfsId = String.valueOf(sfs.getSfsid());
+			Map<String, String> requestParams = new HashMap<String, String>();
+			requestParams.put("dueamount:" + sfsId, String.valueOf(dueAmount));
+			requestParams.put("concession:" + sfsId, String.valueOf(concessionAmount));
+			requestParams.put("concessionold:" + sfsId, String.valueOf(existingConcession));
+			requestParams.put("concessionnotes:" + sfsId, sanitiseNotes(rowDto.getRemarks()));
+
+			ConcessionDto concessionDto = new ConcessionDto();
+			concessionDto.setId(String.valueOf(student.getSid()));
+			concessionDto.setSfsid(new String[] { sfsId + "_" + sfs.getFeescategory().getIdfeescategory() });
+			concessionDto.setRequestParams(requestParams);
+			applyConcession(concessionDto, academicYear, branchId, userId);
+
+			// The DAO rolls back and logs on failure, so confirm the concession was persisted
+			List<Studentfeesstructure> updated = studentDetailsDao.getStudentFeesStructureDetails(sfs.getSfsid());
+			if (updated.isEmpty() || updated.get(0).getConcession() == null
+					|| updated.get(0).getConcession().longValue() != concessionAmount) {
+				markRow(rowDto, ConcessionImportRowDto.STATUS_FAILED, "Concession could not be saved. No changes were made for this record");
+				return;
+			}
+			sfs.setConcession((int) concessionAmount);
+			markRow(rowDto, ConcessionImportRowDto.STATUS_SUCCESS, "Concession of Rs. " + concessionAmount + " applied");
+		}
+
+		/** Cell text as displayed. For formulas the result saved in the file is used, without re-evaluating. */
+		private String readCell(Cell cell, DataFormatter formatter) {
+			if (cell == null) {
+				return "";
+			}
+			if (cell.getCellType() != CellType.FORMULA) {
+				return formatter.formatCellValue(cell).trim();
+			}
+			switch (cell.getCachedFormulaResultType()) {
+			case STRING:
+				return cell.getStringCellValue().trim();
+			case NUMERIC:
+				return formatter.formatRawCellContents(cell.getNumericCellValue(), cell.getCellStyle().getDataFormat(),
+						cell.getCellStyle().getDataFormatString()).trim();
+			default:
+				return "#ERROR";
+			}
+		}
+
+		private void markRow(ConcessionImportRowDto rowDto, String status, String message) {
+			rowDto.setStatus(status);
+			rowDto.setMessage(message);
+		}
+
+		private String resolveConcessionType(String type) {
+			String value = normalise(type).toLowerCase();
+			if (value.equals("fixed amount") || value.equals("fixed") || value.equals("amount")) {
+				return CONCESSION_TYPE_FIXED;
+			}
+			if (value.equals("percentage") || value.equals("percent") || value.equals("%")) {
+				return CONCESSION_TYPE_PERCENTAGE;
+			}
+			return null;
+		}
+
+		/** Particulars are stored as "class--" (see addFeesParticular), so compare without the suffix. */
+		private boolean particularMatches(String particularName, String excelParticular) {
+			String stored = normalise(particularName);
+			if (stored.endsWith("--")) {
+				stored = stored.substring(0, stored.length() - 2);
+			}
+			String given = normalise(excelParticular);
+			if (given.endsWith("--")) {
+				given = given.substring(0, given.length() - 2);
+			}
+			return stored.equalsIgnoreCase(given);
+		}
+
+		private String normalise(String value) {
+			return DataUtil.emptyString(value).trim().replaceAll("\\s+", " ");
+		}
+
+		/** Notes are written into an HQL string by the DAO, so quotes are stripped. */
+		private String sanitiseNotes(String remarks) {
+			String notes = DataUtil.emptyString(remarks).replace("'", "").replace("\\", "").trim();
+			return notes.length() > CONCESSION_NOTES_MAX_LENGTH ? notes.substring(0, CONCESSION_NOTES_MAX_LENGTH) : notes;
+		}
+
+		/**
+		 * Builds the downloadable import template for the branch and academic year. Only students
+		 * with fees stamped for the year are listed, since a concession needs a fee record.
+		 */
+		public byte[] getConcessionImportTemplate(String academicYear, String branchId) throws IOException {
+			List<Student> students = new ArrayList<Student>();
+			List<Feescategory> feesCategories = new ArrayList<Feescategory>();
+			if (branchId != null && !DataUtil.emptyString(academicYear).isEmpty()) {
+				int branch = Integer.parseInt(branchId);
+				students = studentDetailsDao.getListStudents("from Student s where s.branchid = " + branch
+						+ " and (s.archive = 0 or s.archive is null) and s.sid in (select sfs.sid from Studentfeesstructure sfs"
+						+ " where sfs.academicyear = '" + academicYear.replace("'", "''") + "') order by s.name, s.sid");
+				feesCategories = feesCategoryDao.readListOfObjects(branch, academicYear);
+			}
+			return buildConcessionImportTemplate(academicYear, students, feesCategories);
+		}
+
+		/**
+		 * Sheet 1: rows to fill, with dropdowns. Sheet 2: SID, name and class of the students.
+		 * Sheet 3: fee categories/particulars, and the distinct category names used by the dropdown.
+		 */
+		private byte[] buildConcessionImportTemplate(String academicYear, List<Student> students,
+				List<Feescategory> feesCategories) throws IOException {
+			try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+				XSSFSheet sheet = workbook.createSheet("Concessions");
+				CellStyle headerStyle = createHeaderStyle(workbook);
+				writeRow(sheet.createRow(0), CONCESSION_IMPORT_HEADERS, headerStyle);
+				sheet.createFreezePane(0, 1);
+				for (int i = 0; i < CONCESSION_IMPORT_HEADERS.length; i++) {
+					sheet.setColumnWidth(i, 22 * 256);
+				}
+
+				XSSFSheet studentSheet = workbook.createSheet("Students");
+				writeRow(studentSheet.createRow(0), new String[] { "SID", "Student Name", "Class" }, headerStyle);
+				int studentRow = 1;
+				for (Student student : students) {
+					Row row = studentSheet.createRow(studentRow++);
+					row.createCell(0).setCellValue(student.getSid());
+					row.createCell(1).setCellValue(DataUtil.emptyString(student.getName()));
+					// Stored as "class--section"
+					row.createCell(2).setCellValue(DataUtil.emptyString(student.getClassstudying()).replace("--", " ").trim());
+				}
+				studentSheet.setColumnWidth(0, 12 * 256);
+				studentSheet.setColumnWidth(1, 40 * 256);
+				studentSheet.setColumnWidth(2, 20 * 256);
+
+				String categorySheetName = "Fee Categories " + DataUtil.emptyString(academicYear).replace("/", "-");
+				XSSFSheet categorySheet = workbook.createSheet(categorySheetName);
+				writeRow(categorySheet.createRow(0), new String[] { "Fee Category", "Fee Particular", "Amount", "", "Category List" }, headerStyle);
+				Set<String> addedCategories = new HashSet<String>();
+				List<String> categoryNames = new ArrayList<String>();
+				int categoryRow = 1;
+				for (Feescategory feescategory : feesCategories) {
+					String particular = DataUtil.emptyString(feescategory.getParticularname());
+					if (particular.endsWith("--")) {
+						particular = particular.substring(0, particular.length() - 2);
+					}
+					writeRow(categorySheet.createRow(categoryRow++), new String[] { feescategory.getFeescategoryname(), particular,
+							String.valueOf(feescategory.getAmount()) }, null);
+					String categoryName = normalise(feescategory.getFeescategoryname());
+					if (!categoryName.isEmpty() && addedCategories.add(categoryName.toLowerCase())) {
+						categoryNames.add(categoryName);
+					}
+				}
+				for (int i = 0; i < categoryNames.size(); i++) {
+					categorySheet.getRow(i + 1).createCell(4).setCellValue(categoryNames.get(i));
+				}
+				categorySheet.setColumnWidth(0, 30 * 256);
+				categorySheet.setColumnWidth(1, 25 * 256);
+				categorySheet.setColumnWidth(2, 12 * 256);
+				categorySheet.setColumnWidth(4, 30 * 256);
+
+				DataValidationHelper helper = sheet.getDataValidationHelper();
+				if (!students.isEmpty()) {
+					addDropdown(sheet, helper.createFormulaListConstraint("Students!$A$2:$A$" + studentRow), 0,
+							"Please select a SID from the Students sheet");
+					// Student name is filled in automatically once the SID is selected
+					for (int i = 1; i <= CONCESSION_TEMPLATE_ROWS; i++) {
+						String sidCell = "$A" + (i + 1);
+						Cell nameCell = sheet.createRow(i).createCell(1);
+						nameCell.setCellFormula("IF(" + sidCell + "=\"\",\"\",IFERROR(VLOOKUP("
+								+ sidCell + ",Students!$A$2:$B$" + studentRow + ",2,FALSE),\"\"))");
+						nameCell.setCellValue(""); // saved result until Excel recalculates
+					}
+				}
+				if (!categoryNames.isEmpty()) {
+					addDropdown(sheet, helper.createFormulaListConstraint("'" + categorySheetName.replace("'", "''")
+							+ "'!$E$2:$E$" + (categoryNames.size() + 1)), 2, "Please select a fee category from the list");
+				}
+				addDropdown(sheet, helper.createExplicitListConstraint(new String[] { CONCESSION_TYPE_FIXED, CONCESSION_TYPE_PERCENTAGE }),
+						4, "Please select " + CONCESSION_TYPE_FIXED + " or " + CONCESSION_TYPE_PERCENTAGE);
+
+				workbook.setForceFormulaRecalculation(true);
+				workbook.write(out);
+				return out.toByteArray();
+			}
+		}
+
+		private void addDropdown(XSSFSheet sheet, DataValidationConstraint constraint, int column, String errorMessage) {
+			DataValidation validation = sheet.getDataValidationHelper().createValidation(constraint,
+					new CellRangeAddressList(1, CONCESSION_TEMPLATE_ROWS, column, column));
+			validation.setShowErrorBox(true);
+			validation.createErrorBox("Invalid value", errorMessage);
+			sheet.addValidationData(validation);
+		}
+
+		/** Builds an Excel of the failed rows of the last import with the reason for failure. */
+		public byte[] getConcessionImportErrorFile(ConcessionImportResponseDto importResult) throws IOException {
+			try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+				XSSFSheet sheet = workbook.createSheet("Failed Concessions");
+				String[] headers = new String[CONCESSION_IMPORT_HEADERS.length + 3];
+				System.arraycopy(CONCESSION_IMPORT_HEADERS, 0, headers, 0, CONCESSION_IMPORT_HEADERS.length);
+				headers[CONCESSION_IMPORT_HEADERS.length] = "Excel Row";
+				headers[CONCESSION_IMPORT_HEADERS.length + 1] = "Status";
+				headers[CONCESSION_IMPORT_HEADERS.length + 2] = "Error";
+				writeRow(sheet.createRow(0), headers, createHeaderStyle(workbook));
+
+				int rowIndex = 1;
+				if (importResult != null) {
+					for (ConcessionImportRowDto rowDto : importResult.getRows()) {
+						if (ConcessionImportRowDto.STATUS_SUCCESS.equals(rowDto.getStatus())) {
+							continue;
+						}
+						writeRow(sheet.createRow(rowIndex++), new String[] { rowDto.getSid(), rowDto.getStudentName(),
+								rowDto.getFeeCategory(), rowDto.getFeeParticular(), rowDto.getConcessionType(),
+								rowDto.getConcessionValue(), rowDto.getRemarks(), String.valueOf(rowDto.getRowNumber()),
+								rowDto.getStatus(), rowDto.getMessage() }, null);
+					}
+				}
+				for (int i = 0; i < headers.length; i++) {
+					sheet.setColumnWidth(i, (i == headers.length - 1 ? 60 : 20) * 256);
+				}
+				workbook.write(out);
+				return out.toByteArray();
+			}
+		}
+
+		private CellStyle createHeaderStyle(XSSFWorkbook workbook) {
+			CellStyle style = workbook.createCellStyle();
+			Font font = workbook.createFont();
+			font.setBold(true);
+			style.setFont(font);
+			return style;
+		}
+
+		private void writeRow(Row row, String[] values, CellStyle style) {
+			for (int i = 0; i < values.length; i++) {
+				Cell cell = row.createCell(i);
+				cell.setCellValue(DataUtil.emptyString(values[i]));
+				if (style != null) {
+					cell.setCellStyle(style);
+				}
+			}
 		}
 }
 
