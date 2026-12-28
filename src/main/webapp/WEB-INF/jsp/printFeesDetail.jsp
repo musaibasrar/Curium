@@ -266,7 +266,7 @@ hr {
 								        ${username}
 								    </c:otherwise>
 								</c:choose>&nbsp;&nbsp;&nbsp;</label>
-                                Date&nbsp;:&nbsp;${receiptdate}
+                                Date&nbsp;:&nbsp;${receiptdate}<br>${narrationreceipt}
                             </td>
                             <td>Received with thanks,<br><br>Cashier/Accountant</td>
                         </tr>
@@ -388,7 +388,7 @@ hr {
 								    </c:otherwise>
 								</c:choose>
 &nbsp;&nbsp;&nbsp;</label>
-                                Date&nbsp;:&nbsp;${receiptdate}
+                                Date&nbsp;:&nbsp;${receiptdate}<br>${narrationreceipt}
                             </td>
                             <td>Received with thanks,<br><br>Cashier/Accountant</td>
                         </tr>

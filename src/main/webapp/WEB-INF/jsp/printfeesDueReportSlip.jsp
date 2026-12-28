@@ -50,7 +50,7 @@
         cursor: pointer;
     }
 
-    /* Full-width A4 single-column stack (fits 6+ slips per A4 page) */
+    /* Full-width A4 single-column stack (6 slips per A4 page) */
     .slips-stack {
         display: flex;
         flex-direction: column;
@@ -62,14 +62,20 @@
 
     .reminder-slip {
         width: 100%;
+        min-height: 44mm;
         border: 1.5px solid #000000;
-        padding: 5px 12px;
+        padding: 6px 14px;
         display: flex;
         flex-direction: column;
-        justify-content: flex-start;
+        justify-content: space-between;
         background-color: #ffffff;
         page-break-inside: avoid;
         break-inside: avoid;
+    }
+
+    /* Forces a new page after every 6th slip */
+    .page-break {
+        display: none;
     }
 
     /* Header Section */
@@ -77,7 +83,7 @@
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        margin-bottom: 2px;
+        margin-bottom: 3px;
     }
 
     .header-spacer {
@@ -87,17 +93,17 @@
     .slip-header {
         width: 50%;
         text-align: center;
-        line-height: 1.15;
+        line-height: 1.2;
     }
 
     .school-title {
-        font-size: 13.5px;
+        font-size: 17px;
         font-weight: bold;
         margin: 0;
     }
 
     .notice-heading {
-        font-size: 12px;
+        font-size: 15px;
         font-weight: bold;
         margin: 1px 0 0 0;
     }
@@ -105,7 +111,7 @@
     .date-row {
         width: 25%;
         text-align: right;
-        font-size: 11px;
+        font-size: 13.5px;
         font-weight: bold;
     }
 
@@ -115,13 +121,13 @@
         justify-content: space-between;
         align-items: flex-start;
         gap: 16px;
-        margin-top: 2px;
+        margin-top: 3px;
     }
 
     .student-info {
         width: 62%;
-        font-size: 11px;
-        line-height: 1.32;
+        font-size: 13.5px;
+        line-height: 1.4;
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
@@ -136,13 +142,13 @@
     }
 
     .info-field {
-        margin-top: 1px;
+        margin-top: 2px;
     }
 
     .info-label {
         display: inline-block;
         font-weight: bold;
-        min-width: 82px;
+        min-width: 105px;
     }
 
     .info-val {
@@ -154,21 +160,21 @@
         width: 28%;
         text-align: right;
         font-weight: bold;
-        font-size: 11px;
+        font-size: 13.5px;
         padding-bottom: 1px;
     }
 
     /* Right Side Fee Breakdown */
     .fee-details-box {
         width: 34%;
-        font-size: 10.5px;
+        font-size: 13px;
     }
 
     .fee-details-title {
         font-weight: bold;
         text-decoration: underline;
-        margin-bottom: 1px;
-        font-size: 11px;
+        margin-bottom: 2px;
+        font-size: 13.5px;
     }
 
     .fee-table {
@@ -177,7 +183,7 @@
     }
 
     .fee-table td {
-        padding: 0.5px 2px;
+        padding: 1px 2px;
         vertical-align: top;
     }
 
@@ -190,8 +196,8 @@
         border-top: 1px solid #000000;
         border-bottom: 1px solid #000000;
         font-weight: bold;
-        padding: 1.5px 2px;
-        font-size: 11px;
+        padding: 2px 2px;
+        font-size: 13.5px;
     }
 
     /* Footer Warning (Editable) + H.M Signature */
@@ -201,12 +207,12 @@
         align-items: flex-end;
         margin-top: 6px;
         gap: 8px;
-        font-size: 10.5px;
+        font-size: 13px;
     }
 
     .editable-notice {
-        font-size: 10px;
-        line-height: 1.25;
+        font-size: 12.5px;
+        line-height: 1.3;
         font-weight: 600;
         width: 85%;
         padding: 1px 2px;
@@ -221,7 +227,7 @@
     }
 
     .hm-sign {
-        font-size: 11px;
+        font-size: 14px;
         font-weight: bold;
         text-align: right;
         white-space: nowrap;
@@ -242,8 +248,21 @@
             margin: 5mm 5mm;
         }
         .slips-stack {
+            display: block;
             width: 100%;
-            gap: 2.5mm;
+        }
+        /* 287mm printable height: 6 x 45mm slips + 5 x 2.5mm gaps */
+        .reminder-slip {
+            height: 45mm;
+            min-height: 45mm;
+            overflow: hidden;
+            margin-bottom: 2.5mm;
+        }
+        .page-break {
+            display: block;
+            height: 0;
+            page-break-after: always;
+            break-after: page;
         }
         .editable-notice {
             border: none !important;
