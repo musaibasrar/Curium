@@ -134,7 +134,7 @@ public class FeesService {
 									&& feescategorynew.getAmount() != 0) {
 								feesCategoryList.add(feescategorynew);
 							}
-						} else if (feesCategoryDto.getMonths().length > 1) {
+						} else if (feesCategoryDto.getMonths().length > 0) {
 							
 							for (String monthlyFees : feesCategoryDto.getMonths()) {
 								
