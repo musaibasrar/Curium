@@ -15,6 +15,7 @@ import org.ideoholic.curium.dto.ResultResponse;
 import org.ideoholic.curium.model.documents.dto.SearchStudentDto;
 import org.ideoholic.curium.model.documents.dto.SearchStudentResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.ConcessionDto;
+import org.ideoholic.curium.model.feescategory.dto.ConcessionImportResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.FeesCategoryDto;
 import org.ideoholic.curium.model.feescategory.dto.FeescategoryResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.IdFeescategoryDto;
@@ -30,6 +31,10 @@ import org.ideoholic.curium.util.DataUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.ideoholic.curium.util.DataUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class FeesActionAdapter {
@@ -307,8 +312,8 @@ public class FeesActionAdapter {
 		String[] classNames = request.getParameterValues("classsearch");
 		String academicYear = request.getParameter("academicyear");
 		FeescategoryResponseDto feescategoryResponseDto = feesService.filterFeesCategoryByClass(
-				httpSession.getAttribute(BRANCHID).toString(),
-				httpSession.getAttribute(CURRENTACADEMICYEAR).toString(), classNames, academicYear);
+				httpSession.getAttribute(Constants.BRANCHID).toString(),
+				httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString(), classNames, academicYear);
 		httpSession.setAttribute("feescategory", feescategoryResponseDto.getFeescategory());
 		request.setAttribute("selectedClassList", classNames);
 		request.setAttribute("selectedacademicyear", academicYear);
@@ -325,8 +330,8 @@ public class FeesActionAdapter {
 			}
 		}
 		ResultResponse resultResponse = feesService.cloneFeesCategory(selectedIds, amounts, installments,
-				request.getParameter("clonetoyear"), httpSession.getAttribute(BRANCHID).toString(),
-				httpSession.getAttribute(CURRENTACADEMICYEAR).toString(), httpSession.getAttribute(USERID).toString(),
+				request.getParameter("clonetoyear"), httpSession.getAttribute(Constants.BRANCHID).toString(),
+				httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString(), httpSession.getAttribute(Constants.USERID).toString(),
 				request.getParameter("academicyear"));
 		request.setAttribute("clonemessage", resultResponse.getMessage());
 	}
@@ -335,8 +340,8 @@ public class FeesActionAdapter {
 		String[] classNames = request.getParameterValues("classsearch");
 		String academicYear = request.getParameter("academicyear");
 		OtherFeesCategoryResponseDto otherFeesCategoryResponseDto = feesService.filterOtherFeesCategoryByClass(
-				httpSession.getAttribute(BRANCHID).toString(),
-				httpSession.getAttribute(CURRENTACADEMICYEAR).toString(), classNames, academicYear);
+				httpSession.getAttribute(Constants.BRANCHID).toString(),
+				httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString(), classNames, academicYear);
 		httpSession.setAttribute("otherfeescategory", otherFeesCategoryResponseDto.getOtherFeesCategory());
 		request.setAttribute("selectedClassList", classNames);
 		request.setAttribute("selectedacademicyear", academicYear);
@@ -351,10 +356,35 @@ public class FeesActionAdapter {
 			}
 		}
 		ResultResponse resultResponse = feesService.cloneOtherFeesCategory(selectedIds, amounts,
-				request.getParameter("clonetoyear"), httpSession.getAttribute(BRANCHID).toString(),
-				httpSession.getAttribute(CURRENTACADEMICYEAR).toString(), httpSession.getAttribute(USERID).toString(),
+				request.getParameter("clonetoyear"), httpSession.getAttribute(Constants.BRANCHID).toString(),
+				httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString(), httpSession.getAttribute(Constants.USERID).toString(),
 				request.getParameter("academicyear"));
 		request.setAttribute("clonemessage", resultResponse.getMessage());
 	}
-	
+
+	public void importBulkConcession(MultipartFile uploadedFile) {
+		String academicYear = DataUtil.emptyString(request.getParameter("academicyear"));
+		if (academicYear.isEmpty()) {
+			academicYear = httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString();
+		}
+		ConcessionImportResponseDto importResult = feesService.importConcessionFromExcel(uploadedFile, academicYear,
+				httpSession.getAttribute(Constants.BRANCHID).toString(), httpSession.getAttribute(Constants.USERID).toString());
+		// kept in session so that the failed records can be downloaded afterwards
+		httpSession.setAttribute("concessionimportresult", importResult);
+		request.setAttribute("concessionimportresult", importResult);
+	}
+
+	public byte[] getConcessionImportTemplate() throws IOException {
+		String academicYear = DataUtil.emptyString(request.getParameter("academicyear"));
+		if (academicYear.isEmpty()) {
+			academicYear = httpSession.getAttribute(Constants.CURRENTACADEMICYEAR).toString();
+		}
+		return feesService.getConcessionImportTemplate(academicYear, httpSession.getAttribute(Constants.BRANCHID).toString());
+	}
+
+	public byte[] getConcessionImportErrorFile() throws IOException {
+		return feesService.getConcessionImportErrorFile(
+				(ConcessionImportResponseDto) httpSession.getAttribute("concessionimportresult"));
+	}
+
 }

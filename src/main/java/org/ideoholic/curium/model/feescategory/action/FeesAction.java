@@ -8,10 +8,15 @@ import org.ideoholic.curium.model.feescollection.action.FeesCollectionActionAdap
 import org.ideoholic.curium.model.std.action.StandardActionAdapter;
 import org.ideoholic.curium.model.student.action.StudentActionAdapter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 @Controller
 @RequestMapping("/FeesProcess")
@@ -363,5 +368,34 @@ public class FeesAction {
 	public String cloneOtherFeesCategory() {
 		feesActionAdapter.cloneOtherFeesCategory();
 		return searchOtherFeesCategoryClone();
+	}
+
+	@GetMapping("/bulkConcessionImport")
+	public String bulkConcessionImport() {
+		httpSession.removeAttribute("concessionimportresult");
+		return "bulkconcessionimport";
+	}
+
+	@PostMapping(value = "/importBulkConcession", consumes = "multipart/form-data")
+	public String importBulkConcession(@RequestParam("fileToImport") MultipartFile uploadedFile) {
+		feesActionAdapter.importBulkConcession(uploadedFile);
+		return "bulkconcessionimport";
+	}
+
+	@GetMapping("/downloadConcessionImportTemplate")
+	public ResponseEntity<byte[]> downloadConcessionImportTemplate() throws IOException {
+		return excelResponse(feesActionAdapter.getConcessionImportTemplate(), "bulkconcessiontemplate.xlsx");
+	}
+
+	@GetMapping("/downloadConcessionImportErrors")
+	public ResponseEntity<byte[]> downloadConcessionImportErrors() throws IOException {
+		return excelResponse(feesActionAdapter.getConcessionImportErrorFile(), "bulkconcessionerrors.xlsx");
+	}
+
+	private ResponseEntity<byte[]> excelResponse(byte[] content, String fileName) {
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+				.contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+				.body(content);
 	}
 }

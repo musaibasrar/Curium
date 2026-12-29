@@ -7,7 +7,9 @@ import org.ideoholic.curium.exceptions.CustomErrorMessage;
 import org.ideoholic.curium.exceptions.CustomResponseException;
 import org.ideoholic.curium.model.documents.dto.SearchStudentDto;
 import org.ideoholic.curium.model.documents.dto.SearchStudentResponseDto;
+import org.ideoholic.curium.model.feescategory.dto.Concession;
 import org.ideoholic.curium.model.feescategory.dto.ConcessionDto;
+import org.ideoholic.curium.model.feescategory.dto.ConcessionImportResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.FeesCategoryDto;
 import org.ideoholic.curium.model.feescategory.dto.FeescategoryDetailDto;
 import org.ideoholic.curium.model.feescategory.dto.FeescategoryResponseDto;
@@ -23,11 +25,18 @@ import org.ideoholic.curium.model.std.service.StandardService;
 import org.ideoholic.curium.model.student.dto.StudentDetailsResponseDto;
 import org.ideoholic.curium.model.student.dto.StudentIdDto;
 import org.ideoholic.curium.model.student.service.StudentService;
+import org.ideoholic.curium.util.DataUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 public class FeesApiActionImpl implements FeesApiAction{
@@ -260,5 +269,36 @@ public class FeesApiActionImpl implements FeesApiAction{
 		feescategoryDetailDto.copyFeescategoryResponseDto(feescategoryResponseDto);
 		return ResponseEntity.ok(feescategoryDetailDto);
 	}
-	
-}
+
+	@PostMapping(value = "/importBulkConcession", consumes = "multipart/form-data")
+	public ResponseEntity<ConcessionImportResponseDto> importBulkConcession(@RequestParam("fileToImport") MultipartFile uploadedFile,
+			@RequestParam(value = "academicYear", required = false) String academicYear,
+			@RequestHeader(value = "currentAcademicYear") String currentAcademicYear,
+			@RequestHeader(value = "branchid") String branchId, @RequestHeader(value = "userloginid") String userId) {
+		String importYear = DataUtil.emptyString(academicYear).isEmpty() ? currentAcademicYear : academicYear;
+		ConcessionImportResponseDto importResult = feesService.importConcessionFromExcel(uploadedFile, importYear, branchId, userId);
+		return ResponseEntity.ok(importResult);
+	}
+
+	@GetMapping("/downloadConcessionImportTemplate")
+	public ResponseEntity<byte[]> downloadConcessionImportTemplate(@RequestParam(value = "academicYear", required = false) String academicYear,
+			@RequestHeader(value = "currentAcademicYear") String currentAcademicYear,
+			@RequestHeader(value = "branchid") String branchId) throws IOException {
+		String templateYear = DataUtil.emptyString(academicYear).isEmpty() ? currentAcademicYear : academicYear;
+		return excelResponse(feesService.getConcessionImportTemplate(templateYear, branchId), "bulkconcessiontemplate.xlsx");
+	}
+
+	/** The API is stateless, so the client posts back the import result it received to get the failed records file. */
+	@PostMapping("/downloadConcessionImportErrors")
+	public ResponseEntity<byte[]> downloadConcessionImportErrors(@RequestBody ConcessionImportResponseDto importResult) throws IOException {
+		return excelResponse(feesService.getConcessionImportErrorFile(importResult), "bulkconcessionerrors.xlsx");
+	}
+
+	private ResponseEntity<byte[]> excelResponse(byte[] content, String fileName) {
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+				.contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+				.body(content);
+	}
+
+	}
