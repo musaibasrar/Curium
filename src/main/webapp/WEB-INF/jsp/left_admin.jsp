@@ -571,12 +571,6 @@ Author     : Musaib
                  <a class="menu-link" target="mainFrame" href="/hwfschools/ClassProcess/promoteClass">Promotions</a>
             </div>
             
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-upload"></i>Import</a></h5>
-            <div>
-                  <a class="menu-link" target="mainFrame" href="/hwfschools/importfile">Import Files</a>
-                  <a class="menu-link" target="mainFrame" href="/hwfschools/importfilefees">Import Fees Files</a>
-            </div>
-            
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil"></i>Diary</a></h5>
             <div>
                  <a class="menu-link" target="mainFrame" href="/hwfschools/DiaryProcess/getdiarystudent">Diary</a>

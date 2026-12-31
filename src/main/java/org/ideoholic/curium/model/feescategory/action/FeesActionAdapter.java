@@ -15,6 +15,7 @@ import org.ideoholic.curium.dto.ResultResponse;
 import org.ideoholic.curium.model.documents.dto.SearchStudentDto;
 import org.ideoholic.curium.model.documents.dto.SearchStudentResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.ConcessionDto;
+import org.ideoholic.curium.model.feescategory.dto.ConcessionImportResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.FeesCategoryDto;
 import org.ideoholic.curium.model.feescategory.dto.FeescategoryResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.IdFeescategoryDto;
@@ -25,8 +26,10 @@ import org.ideoholic.curium.model.feescategory.dto.StudentListResponseDto;
 import org.ideoholic.curium.model.feescategory.service.FeesService;
 import org.ideoholic.curium.model.parents.dto.ParentListResponseDto;
 import org.ideoholic.curium.model.student.dto.StudentIdDto;
+import org.ideoholic.curium.util.DataUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class FeesActionAdapter {
@@ -353,5 +356,30 @@ public class FeesActionAdapter {
 				request.getParameter("academicyear"));
 		request.setAttribute("clonemessage", resultResponse.getMessage());
 	}
-	
+
+	public void importBulkConcession(MultipartFile uploadedFile) {
+		String academicYear = DataUtil.emptyString(request.getParameter("academicyear"));
+		if (academicYear.isEmpty()) {
+			academicYear = httpSession.getAttribute(CURRENTACADEMICYEAR).toString();
+		}
+		ConcessionImportResponseDto importResult = feesService.importConcessionFromExcel(uploadedFile, academicYear,
+				httpSession.getAttribute(BRANCHID).toString(), httpSession.getAttribute(USERID).toString());
+		// kept in session so that the failed records can be downloaded afterwards
+		httpSession.setAttribute("concessionimportresult", importResult);
+		request.setAttribute("concessionimportresult", importResult);
+	}
+
+	public byte[] getConcessionImportTemplate() throws IOException {
+		String academicYear = DataUtil.emptyString(request.getParameter("academicyear"));
+		if (academicYear.isEmpty()) {
+			academicYear = httpSession.getAttribute(CURRENTACADEMICYEAR).toString();
+		}
+		return feesService.getConcessionImportTemplate(academicYear, httpSession.getAttribute(BRANCHID).toString());
+	}
+
+	public byte[] getConcessionImportErrorFile() throws IOException {
+		return feesService.getConcessionImportErrorFile(
+				(ConcessionImportResponseDto) httpSession.getAttribute("concessionimportresult"));
+	}
+
 }

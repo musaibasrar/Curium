@@ -6,6 +6,7 @@ import org.ideoholic.curium.dto.ResultResponse;
 import org.ideoholic.curium.model.documents.dto.SearchStudentDto;
 import org.ideoholic.curium.model.documents.dto.SearchStudentResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.ConcessionDto;
+import org.ideoholic.curium.model.feescategory.dto.ConcessionImportResponseDto;
 import org.ideoholic.curium.model.feescategory.dto.FeesCategoryDto;
 import org.ideoholic.curium.model.feescategory.dto.FeescategoryDetailDto;
 import org.ideoholic.curium.model.feescategory.dto.FeescategoryResponseDto;
@@ -19,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface FeesApiAction {
 
@@ -94,5 +96,16 @@ public interface FeesApiAction {
 	
 	ResponseEntity<FeescategoryDetailDto> feesReportDue(@RequestHeader(value = "branchid") String branchId,
 			@RequestHeader(value = "currentAcademicYear") String currentAcademicYear);
+
+	ResponseEntity<ConcessionImportResponseDto> importBulkConcession(@RequestParam("fileToImport") MultipartFile uploadedFile,
+			@RequestParam(value = "academicYear", required = false) String academicYear,
+			@RequestHeader(value = "currentAcademicYear") String currentAcademicYear,
+			@RequestHeader(value = "branchid") String branchId, @RequestHeader(value = "userloginid") String userId);
+
+	ResponseEntity<byte[]> downloadConcessionImportTemplate(@RequestParam(value = "academicYear", required = false) String academicYear,
+			@RequestHeader(value = "currentAcademicYear") String currentAcademicYear,
+			@RequestHeader(value = "branchid") String branchId) throws IOException;
+
+	ResponseEntity<byte[]> downloadConcessionImportErrors(@RequestBody ConcessionImportResponseDto importResult) throws IOException;
 	
 }
