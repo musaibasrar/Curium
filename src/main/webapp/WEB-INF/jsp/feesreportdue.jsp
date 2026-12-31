@@ -362,7 +362,7 @@
 	
 	function sendSMSWithFeesCat() {
 		var form1 = document.getElementById("form1");
-		form1.action = "/nationaleducationsociety/SMSProcess/sendSMSFeesDueReminderWithFeesCat";
+		form1.action = "/hwfschools/SMSProcess/sendSMSFeesDueReminderWithFeesCat";
 		form1.method = "POST";
 		form1.submit();
 
@@ -377,7 +377,7 @@
 	
 	function printRecordsDueSlip() {
 		var form1 = document.getElementById("form1");
-		form1.action = "/nationaleducationsociety/FeesDetails/printDataForFeesReportdueSlip";
+		form1.action = "/hwfschools/FeesDetails/printDataForFeesReportdueSlip";
 		form1.method = "POST";
 		form1.submit();
 }
@@ -604,7 +604,7 @@ function getFeesCategory() {
 
 	// Passing the year as data lets jQuery URL-encode it ("Current & Next Year" contains '&')
 	$.ajax({
-		url: '/nationaleducationsociety/StampFeesProcess/showFeesDetailsYearly',
+		url: '/hwfschools/StampFeesProcess/showFeesDetailsYearly',
 		type: 'GET',
 		data: { year: $('#academicyear').val() },
 		dataType: 'html',

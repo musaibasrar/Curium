@@ -486,7 +486,7 @@
             
             function previewTransferCertificate(){
  	            var form1 = document.getElementById("form1");
-    			form1.action = "/nationaleducationsociety/DocumentsProcess/generateTransferCertificatePreview";
+    			form1.action = "/hwfschools/DocumentsProcess/generateTransferCertificatePreview";
             	form1.method = "POST";
             	form1.submit();
             }
