@@ -18,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Map.Entry;
@@ -1198,6 +1199,53 @@ public StudentAttendanceGraphResponseDto viewStudentAttendanceDetailsMonthlyGrap
 			e.printStackTrace();
 		}
 		return writeSucees;
+	}
+
+	/**
+	 * Month label -> {total working days, present days}, for every month from startMonth to endMonth,
+	 * using the same holiday, weekly off and present day rules as the monthly export.
+	 */
+	public Map<String, int[]> getMonthWiseAttendance(List<Studentdailyattendance> studentDailyAttendance, Date startMonth,
+			Date endMonth, List<Holidaysmaster> holidays, List<Weeklyoff> weeklyOffs) {
+		Map<String, int[]> monthWiseAttendance = new LinkedHashMap<String, int[]>();
+		Set<String> weeklyOffDayNames = resolveWeeklyOffDayNames(weeklyOffs);
+		SimpleDateFormat monthKey = new SimpleDateFormat("yyyyMM");
+
+		Calendar month = Calendar.getInstance();
+		month.setTime(stripTime(startMonth));
+		month.set(Calendar.DAY_OF_MONTH, 1);
+
+		while (!month.getTime().after(endMonth)) {
+			Date monthOf = month.getTime();
+			int numberOfDays = month.getActualMaximum(Calendar.DAY_OF_MONTH);
+			Map<Integer, String> holidayDisplayByDay = resolveHolidayDisplayByDay(monthOf, numberOfDays, holidays);
+			Set<Integer> nonWorkingDays = resolveStudentNonWorkingDays(monthOf, numberOfDays, holidayDisplayByDay, weeklyOffDayNames);
+
+			Map<Integer, String> attendanceByDay = new HashMap<Integer, String>();
+			for (Studentdailyattendance attendance : studentDailyAttendance) {
+				if (attendance.getDate() != null && monthKey.format(attendance.getDate()).equals(monthKey.format(monthOf))) {
+					Calendar date = Calendar.getInstance();
+					date.setTime(attendance.getDate());
+					attendanceByDay.put(date.get(Calendar.DAY_OF_MONTH), attendance.getAttendancestatus());
+				}
+			}
+
+			int presentDays = 0;
+			for (int day = 1; day <= numberOfDays; day++) {
+				if (nonWorkingDays.contains(day)) {
+					continue;
+				}
+				String value = resolveStudentExportDayValue(monthOf, day, attendanceByDay, holidayDisplayByDay, weeklyOffDayNames);
+				if ("P".equalsIgnoreCase(value) || "H".equalsIgnoreCase(value)) {
+					presentDays++;
+				}
+			}
+
+			String label = new SimpleDateFormat("MMMM yyyy", Locale.ENGLISH).format(monthOf);
+			monthWiseAttendance.put(label, new int[] { numberOfDays - nonWorkingDays.size(), presentDays });
+			month.add(Calendar.MONTH, 1);
+		}
+		return monthWiseAttendance;
 	}
 
 	private String resolveStudentExportDayValue(Date monthOf, int dayOfMonth, Map<Integer, String> attendanceByDay,

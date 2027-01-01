@@ -6,6 +6,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,6 +39,8 @@ import org.ideoholic.curium.dto.ResultResponse;
 import org.ideoholic.curium.model.attendance.dao.AttendanceDAO;
 import org.ideoholic.curium.model.attendance.dto.Holidaysmaster;
 import org.ideoholic.curium.model.attendance.dto.Studentdailyattendance;
+import org.ideoholic.curium.model.attendance.dto.Weeklyoff;
+import org.ideoholic.curium.model.attendance.service.AttendanceService;
 import org.ideoholic.curium.model.documents.dto.SearchStudentResponseDto;
 import org.ideoholic.curium.model.employee.dto.EmployeeDetailsResponseDto;
 import org.ideoholic.curium.model.examdetails.dao.ExamDetailsDAO;
@@ -81,6 +84,9 @@ public class MarksDetailsService {
 
 	@Autowired
 	private HttpServletResponse response;
+
+	@Autowired
+	private AttendanceService attendanceService;
 
 	private static final int BUFFER_SIZE = 4096;
 	
@@ -1746,6 +1752,13 @@ public GenerateReportResponseDto generateReportSingleExams(GenerateReportDto dto
 			validSubjectsByExamId.put(exam.getExid(), validSubjects);
 		}
 
+		// Attendance runs from the first configured academic month to the end of the selected month.
+		Date endDate = DateUtil.indiandateParser(presentDate);
+		Date startMonth = getAttendanceStartMonth(endDate, branch);
+		List<Holidaysmaster> holidays = new AttendanceDAO().readListOfHolidaysForMonth(startMonth, endDate,
+				currentAcademicYear, branch);
+		List<Weeklyoff> weeklyOffs = new AttendanceDAO().readListOfWeekOff(currentAcademicYear, branch);
+
 		for (int i = 0; i < studentIds.length; i++) {
 			MarksSheet markssheet = new MarksSheet();
 			Parents studentDetails = new studentDetailsDAO().readUniqueObjectParents(Integer.parseInt(studentIds[i]));
@@ -1753,7 +1766,7 @@ public GenerateReportResponseDto generateReportSingleExams(GenerateReportDto dto
 			// Handle attendance
 			List<Studentdailyattendance> studentDailyAttendance = new AttendanceDAO().getStudentTotalAttendanceDateWise(
 					studentDetails.getStudent().getStudentexternalid(), currentAcademicYear, branch,
-					DateUtil.indiandateParser(presentDate));
+					endDate);
 
 			int absentDays = 0, totalDays = 0, totalPresent = 0;
 			for (Studentdailyattendance dailyattendance : studentDailyAttendance) {
@@ -1771,6 +1784,9 @@ public GenerateReportResponseDto generateReportSingleExams(GenerateReportDto dto
 			result.setTotalabsent(absentDays);
 
 			markssheet.setParents(studentDetails);
+
+			markssheet.setMonthlyAttendance(attendanceService.getMonthWiseAttendance(studentDailyAttendance,
+					startMonth, endDate, holidays, weeklyOffs));
 
 			// Create exam-wise marks map (column-wise view)
 			Map<String, Map<String, String>> subjectExamMarks = new LinkedHashMap<>();
@@ -1994,6 +2010,32 @@ public GenerateReportResponseDto generateReportSingleExams(GenerateReportDto dto
 	}
 
 	return result;
+}
+
+private Date getAttendanceStartMonth(Date endDate, int branchId) {
+	DataUtil dataUtil = new DataUtil();
+	String months = dataUtil.getPropertiesValue("feesmonths" + branchId);
+	if (months == null) {
+		months = dataUtil.getPropertiesValue("feesmonths2");
+	}
+
+	Calendar month = Calendar.getInstance();
+	try {
+		month.setTime(new SimpleDateFormat("MMMM", Locale.ENGLISH).parse(months.split(",")[0].trim()));
+	} catch (ParseException e) {
+		throw new IllegalStateException("Invalid month names in Util.properties: " + months, e);
+	}
+	int firstMonth = month.get(Calendar.MONTH);
+
+	Calendar start = Calendar.getInstance();
+	start.setTime(endDate);
+	// e.g. April to February 2027 starts in April 2026
+	if (start.get(Calendar.MONTH) < firstMonth) {
+		start.add(Calendar.YEAR, -1);
+	}
+	start.set(Calendar.DAY_OF_MONTH, 1);
+	start.set(Calendar.MONTH, firstMonth);
+	return start.getTime();
 }
 
 private List<Exams> orderExamsBySelectedIds(List<Exams> examsList, List<Integer> selectedExamIds) {

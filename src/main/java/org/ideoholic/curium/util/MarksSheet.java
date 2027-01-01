@@ -149,6 +149,17 @@ public class MarksSheet  implements java.io.Serializable {
 		this.excludedSubjectGrades = excludedSubjectGrades;
 	}
 
+	// Month label -> {total working days, present days}
+	Map<String, int[]> monthlyAttendance;
+
+	public Map<String, int[]> getMonthlyAttendance() {
+		return monthlyAttendance;
+	}
+
+	public void setMonthlyAttendance(Map<String, int[]> monthlyAttendance) {
+		this.monthlyAttendance = monthlyAttendance;
+	}
+
 	public Map<String, Map<String, String>> getExcludedSubjectExamMarks() {
 		return excludedSubjectExamMarks;
 	}

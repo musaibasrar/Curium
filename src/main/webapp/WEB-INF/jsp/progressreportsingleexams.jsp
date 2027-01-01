@@ -491,17 +491,6 @@
 	});
 	
 	
-	$(function() {
-		$("#datepicker").datepicker({
-			changeYear : true,
-			changeMonth : true,
-			dateFormat: 'dd/mm/yy',
-			yearRange: "-50:+0"
-		});
-		$("#anim").change(function() {
-			$("#datepicker").datepicker("option", "showAnim", $(this).val());
-		});
-	});
 	
 	
 </script>
@@ -611,9 +600,25 @@ for(Cookie cookie : cookies){
 						</tr>
 						
 						<tr>
-							<td>Date</td><td><input name="dateforattendance"
-									type="text" class="myclass" id="datepicker" size="36" autocomplete="false"
-									data-validate="validate(required)"></td>
+							<td class="alignRightFields">Month &nbsp;</td>
+							<td>
+								<%
+									java.util.Calendar today = java.util.Calendar.getInstance();
+									int currentMonth = today.get(java.util.Calendar.MONTH) + 1;
+									int currentYear = today.get(java.util.Calendar.YEAR);
+									String[] monthNames = new java.text.DateFormatSymbols(java.util.Locale.ENGLISH).getMonths();
+								%>
+								<select name="month" id="month" class="textField" style="width: 120px">
+									<% for (int month = 1; month <= 12; month++) { %>
+										<option value="<%=month%>" <%=month == currentMonth ? "selected=\"selected\"" : ""%>><%=monthNames[month - 1]%></option>
+									<% } %>
+								</select>
+								<select name="year" id="year" class="textField" style="width: 110px">
+									<% for (int year = currentYear - 10; year <= currentYear + 2; year++) { %>
+										<option value="<%=year%>" <%=year == currentYear ? "selected=\"selected\"" : ""%>><%=year%></option>
+									<% } %>
+								</select>
+							</td>
 						</tr>
 						<tr>
 							<td><br /></td>
