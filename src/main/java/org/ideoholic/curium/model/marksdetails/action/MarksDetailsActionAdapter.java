@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -213,7 +216,11 @@ public class MarksDetailsActionAdapter {
         dto.setStudentIds(request.getParameterValues("studentIDs"));
         dto.setExamClass(request.getParameter("examclass"));
         dto.setExamIds(request.getParameterValues("examslist"));
-        dto.setTotalDaysPresent(request.getParameter("dateforattendance"));
+        // Attendance is reported up to the last day of the selected month.
+        Calendar endOfMonth = new GregorianCalendar(Integer.parseInt(request.getParameter("year")),
+                Integer.parseInt(request.getParameter("month")) - 1, 1);
+        endOfMonth.set(Calendar.DAY_OF_MONTH, endOfMonth.getActualMaximum(Calendar.DAY_OF_MONTH));
+        dto.setTotalDaysPresent(new SimpleDateFormat("dd/MM/yyyy").format(endOfMonth.getTime()));
         String[] semesterSelections = request.getParameterValues("semesterSelection");
         String semesterSelection = "";
         if (semesterSelections != null && semesterSelections.length > 0 && semesterSelections[0] != null) {

@@ -367,6 +367,50 @@ body {
             }
         };
     </script>
+    
+    
+    <style>
+		.attendance-container {
+			margin-top: 20px;
+			page-break-inside: avoid;
+			font-family: Arial, Helvetica, sans-serif;
+		}
+		.attendance-title {
+			text-align: center;
+			font-size: 13px;
+			font-weight: bold;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			margin-bottom: 6px;
+			color: #000;
+		}
+		.attendance-table {
+			width: 100%;
+			border-collapse: collapse;
+			border: 1.5px solid #000;
+			font-size: 10px;
+			color: #000;
+		}
+		.attendance-table th,
+		.attendance-table td {
+			border: 1px solid #000;
+			padding: 4px 6px;
+			font-size: 10px;
+			text-align: center;
+		}
+		.attendance-table .row-label {
+			text-align: left;
+			font-weight: normal;
+			white-space: nowrap;
+		}
+		.attendance-table .month-header {
+			font-weight: normal;
+			text-transform: uppercase;
+		}
+		.attendance-table .total-col {
+			font-weight: bold;
+		}
+	</style>
 
 
 </head>
@@ -1705,6 +1749,48 @@ body {
         DISE CODE:00000000000,SSLC CODE:SS0000&nbsp;&nbsp;&nbsp;
     </label>
 </div> -->
+
+<!-- Month-wise Attendance -->
+<c:if test="${not empty Parents.monthlyAttendance}">
+
+	<c:set var="totalWorkingDays" value="${0}" />
+	<c:set var="totalPresentDays" value="${0}" />
+
+	<div class="marks attendance-container">
+		<div class="attendance-title">MONTH-WISE ATTENDANCE</div>
+		<table class="attendance-table">
+			<thead>
+				<tr>
+					<th class="marksTableHeader row-label">Months</th>
+					<c:forEach items="${Parents.monthlyAttendance}" var="monthEntry">
+						<th class="marksTableHeader month-header">
+							<c:out value="${monthEntry.key}" />
+						</th>
+					</c:forEach>
+					<th class="marksTableHeader total-col">TOTAL</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td class="marksTableCell row-label">Working Days</td>
+					<c:forEach items="${Parents.monthlyAttendance}" var="monthEntry">
+						<td class="marksTableCell">${monthEntry.value[0]}</td>
+						<c:set var="totalWorkingDays" value="${totalWorkingDays + monthEntry.value[0]}" />
+					</c:forEach>
+					<td class="marksTableCell total-col">${totalWorkingDays}</td>
+				</tr>
+				<tr>
+					<td class="marksTableCell row-label">Present Days</td>
+					<c:forEach items="${Parents.monthlyAttendance}" var="monthEntry">
+						<td class="marksTableCell">${monthEntry.value[1]}</td>
+						<c:set var="totalPresentDays" value="${totalPresentDays + monthEntry.value[1]}" />
+					</c:forEach>
+					<td class="marksTableCell total-col">${totalPresentDays}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</c:if>
 
 <!-- Signature Table -->
 <div style="margin-top: 50px;">
