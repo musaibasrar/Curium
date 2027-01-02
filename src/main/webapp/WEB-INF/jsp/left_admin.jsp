@@ -572,12 +572,6 @@ Author     : Musaib
                  <a class="menu-link" target="mainFrame" href="/littleflower/ClassProcess/promoteClass">Promotions</a>
             </div>
             
-            <h5 class="sideaccordian"><a href="#"><i class="fa fa-upload"></i>Import</a></h5>
-            <div>
-                  <a class="menu-link" target="mainFrame" href="/littleflower/importfile">Import Files</a>
-                  <a class="menu-link" target="mainFrame" href="/littleflower/importfilefees">Import Fees Files</a>
-            </div>
-            
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil"></i>Diary</a></h5>
             <div>
                  <a class="menu-link" target="mainFrame" href="/littleflower/DiaryProcess/getdiarystudent">Diary</a>
