@@ -252,6 +252,12 @@ for(Cookie cookie : cookies){
 
 <TABLE  width="100%" border="1" style="page-break-inside: avoid;border-collapse:collapse;">
                 <tr>
+                    <td><img src="/littleflower/images/littleflower.jpg" width="30" height="30"/></td>
+                    <td align="center">
+                        <label class="dataTextBoldCenter" style="text-transform: uppercase;">${branchname}</label><br>
+                    </td>
+                </tr>
+            </table>
 
                     <td colspan="4" ></td>
 

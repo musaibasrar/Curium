@@ -676,11 +676,10 @@ for(Cookie cookie : cookies){
                         <label >&nbsp;Year*:</label>&nbsp;
                     <select name="year" id="year" 
                     			style="width: 70px">
-										<option selected></option>
-										<option>2018</option>
-										<option>2019</option>
-										<option>2020</option>
-										<option>2021</option>
+										<option selected>${currentAcademicYear}</option>
+										<c:forEach var="year" items="${previousAcademicYears}">
+        										<option value="${year}">${year}</option>
+    									</c:forEach>
 								</select>
                         </td>
                     </tr>
