@@ -13,8 +13,8 @@
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <title>Clone Bus Fees Category</title>
-<link rel="stylesheet" href="/vision/css/datePicker/jquery-ui-1.8.18.custom.css">
-<link rel="stylesheet" href="/vision/css/datePicker/demos.css">
+<link rel="stylesheet" href="/littleflower/css/datePicker/jquery-ui-1.8.18.custom.css">
+<link rel="stylesheet" href="/littleflower/css/datePicker/demos.css">
 <style type="text/css">
 .footerTD {
 	border-radius: 6px;
@@ -79,12 +79,12 @@
 }
 </style>
 
-<script type="text/javascript" src="/vision/js/datePicker/jquery-1.7.1.js"></script>
-<script type="text/javascript" src="/vision/js/datePicker/ui/jquery-ui-1.8.17.custom.js"></script>
-<script type="text/javascript" language="javascript" src="/vision/js/dataTable/jquery.dataTables.js"></script>
-<script type="text/javascript" src="/vision/js/datePicker/ui/jquery.ui.core.js"></script>
-<script type="text/javascript" src="/vision/js/datePicker/ui/jquery.ui.widget.js"></script>
-<script type="text/javascript" src="/vision/js/datePicker/ui/jquery.ui.button.js"></script>
+<script type="text/javascript" src="/littleflower/js/datePicker/jquery-1.7.1.js"></script>
+<script type="text/javascript" src="/littleflower/js/datePicker/ui/jquery-ui-1.8.17.custom.js"></script>
+<script type="text/javascript" language="javascript" src="/littleflower/js/dataTable/jquery.dataTables.js"></script>
+<script type="text/javascript" src="/littleflower/js/datePicker/ui/jquery.ui.core.js"></script>
+<script type="text/javascript" src="/littleflower/js/datePicker/ui/jquery.ui.widget.js"></script>
+<script type="text/javascript" src="/littleflower/js/datePicker/ui/jquery.ui.button.js"></script>
 
 <script type="text/javascript" charset="utf-8">
 	$(document).ready(function() {
@@ -103,7 +103,7 @@
 	$(function() {
 		$("#search").button().click(function() {
 			var form1 = document.getElementById("form1");
-			form1.action = "/vision/FeesProcess/searchOtherFeesCategoryClone";
+			form1.action = "/littleflower/FeesProcess/searchOtherFeesCategoryClone";
 			form1.method = "POST";
 			form1.submit();
 			return false;
@@ -159,7 +159,7 @@
 			return;
 		}
 		var form1 = document.getElementById("form1");
-		form1.action = "/vision/FeesProcess/cloneOtherFeesCategory";
+		form1.action = "/littleflower/FeesProcess/cloneOtherFeesCategory";
 		form1.method = "POST";
 		form1.submit();
 	}
@@ -204,7 +204,7 @@
 //allow access only if session exists
 String user = null;
 if(session.getAttribute("userAuth") == null){
-	response.sendRedirect("/vision/UserProcess/sessionTimeOut");
+	response.sendRedirect("/littleflower/UserProcess/sessionTimeOut");
 }else user = (String) session.getAttribute("userAuth");
 String userName = null;
 String sessionID = null;

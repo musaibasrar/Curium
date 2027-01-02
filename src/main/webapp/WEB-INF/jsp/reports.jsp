@@ -469,18 +469,13 @@ for(Cookie cookie : cookies){
             </div>
             
             
-             <h5 class="sideaccordian"><a href="#"><i class="fa fa-calendar"></i>Student Attendance</a></h5>
+             <h5 class="sideaccordian"><a href="#"><i class="fa fa-calendar"></i>Attendance</a></h5>
             <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/attendanceExport">Export Attendance</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/attendanceExport">Student Attendance Export</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/attendanceExportViewStaff">Staff Attendance Export</a>
+                <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/attendanceReport">Daily Attendance Status</a>
             </div>
             
-            
-              <h5 class="sideaccordian"><a href="#"><i class="fa fa-user"></i>Staff</a></h5>
-            <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/attendanceExportViewStaff">Export Attendance</a>
-            </div>
-            
-
             <h5 class="sideaccordian"><a href="#"><i class="fa fa-pencil-square-o"></i>Exams</a></h5>
             <div>
                 <a class="menu-link" target="mainFrame" href="/littleflower/MarksDetailsProcess/progressReportSingleExams">Marks Card</a>
@@ -546,12 +541,6 @@ for(Cookie cookie : cookies){
     <div>
       <a class="menu-link" target="mainFrame" href="/littleflower/JobProcess/taskReport">Tasks Report</a>
     </div> -->
-		
-     <h5 class="sideaccordian"><a href="#"><i class="fa fa-calendar"></i>Attendance</a></h5>
-
-            <div>
-                <a class="menu-link" target="mainFrame" href="/littleflower/AttendanceProcess/attendanceReport">Attendance Report</a>
-            </div>
 		
           <!--   <h5 class="sideaccordian"><a href="#"><i class="fa fa-calendar"></i>Appointments</a></h5>
     <div>
